@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ҳисоби Тиҷорат Pro — Google & iCloud Sync</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="dark">
+  <div class="container">
+    <!-- Сарлавҳа ва Аккаунтҳо -->
+    <header>
+      <div>
+        <h1>📊 Ҳисоби Тиҷорат Pro</h1>
+        <p id="sync-status">💾 Захира: Дар дастгоҳ (Local) — Барои ҳамаи телефонҳо ворид шавед</p>
+      </div>
+      <div class="actions">
+        <button id="btn-manual-save" class="btn-primary" onclick="manualSave()">💾 Сахранит</button>
+        <div id="user-info" class="user-badge hidden">
+          <span id="user-name"></span>
+          <button class="btn-danger" onclick="accountLogout()">Баромадан</button>
+        </div>
+        <button id="btn-email-login" class="btn-apple" onclick="openEmailModal()">🍎 Почта / Айдии iPhone</button>
+        <button id="btn-google-login" class="btn-google" onclick="googleLogin()">🔵 Google</button>
+        <button class="btn-secondary" onclick="openFirebaseModal()">⚙️ Танзимоти Cloud</button>
+        <button class="btn-secondary" onclick="toggleTheme()">🌓 Рӯз / Шаб</button>
+        <button class="btn-info" onclick="exportCSV()">📥 Excel</button>
+      </div>
+    </header>
+
+    <!-- Филтрҳо: Сол, Моҳ, Рӯз, Мағоза, Намуди мол -->
+    <div class="section filters-box">
+      <div class="filter-group">
+        <label>Сол:</label>
+        <select id="f-year" onchange="render()">
+          <option value="">Ҳамаи солҳо</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Моҳ:</label>
+        <select id="f-month" onchange="render()">
+          <option value="">Ҳамаи моҳҳо</option>
+          <option value="Январ">Январ</option>
+          <option value="Феврал">Феврал</option>
+          <option value="Март">Март</option>
+          <option value="Апрел">Апрел</option>
+          <option value="Май">Май</option>
+          <option value="Июн">Июн</option>
+          <option value="Июл">Июл</option>
+          <option value="Август">Август</option>
+          <option value="Сентябр">Сентябр</option>
+          <option value="Октябр">Октябр</option>
+          <option value="Ноябр">Ноябр</option>
+          <option value="Декабр">Декабр</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Рӯз:</label>
+        <select id="f-day" onchange="render()"></select>
+      </div>
+      <div class="filter-group">
+        <label>Мағоза:</label>
+        <input type="text" id="f-shop" placeholder="Номи мағоза..." oninput="render()" />
+      </div>
+      <div class="filter-group">
+        <label>Категория:</label>
+        <select id="f-cat" onchange="render()">
+          <option value="">Ҳамаи намудҳо</option>
+          <option value="Кепка">Кепка</option>
+          <option value="Шапка">Шапка</option>
+          <option value="Сумка">Сумка</option>
+          <option value="Папка">Папка</option>
+          <option value="Дигар">Дигар</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Ҷустуҷӯ:</label>
+        <input type="text" id="f-search" placeholder="Ном, ранг, доставчик..." oninput="render()" />
+      </div>
+      <button class="btn-secondary" onclick="resetFilters()">🔄 Тоза кардан</button>
+    </div>
+
+    <!-- Карточкаҳои Ҳисоботи Умумӣ -->
+    <div class="summary-grid">
+      <div class="card">
+        <div class="label">Ҳамагӣ Штук (Омад)</div>
+        <div class="val" id="s-qty">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Чанд дона рафт (Фурӯш)</div>
+        <div class="val green" id="s-sold">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Чанд дона монд (Бақия)</div>
+        <div class="val info-text" id="s-left">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Ҳамагӣ Нархи омад</div>
+        <div class="val" id="s-cost">0 TJS</div>
+      </div>
+      <div class="card">
+        <div class="label">Ҳамагӣ Нархи фурӯш</div>
+        <div class="val" id="s-sales">0 TJS</div>
+      </div>
+      <div class="card">
+        <div class="label">Фоида (Бе хароҷот)</div>
+        <div class="val green" id="s-profit">0 TJS</div>
+      </div>
+      <div class="card">
+        <div class="label">Хароҷоти умумӣ</div>
+        <div class="val red" id="s-exp">0 TJS</div>
+      </div>
+      <div class="card highlight">
+        <div class="label">ФОИДАИ СОФИ НИҲОӢ</div>
+        <div class="val" id="s-net">0 TJS</div>
+      </div>
+    </div>
+
+    <!-- Тақсимоти Пулҳо (Наличӣ, ДС, Алиф, Қарзҳо) -->
+    <div class="payment-grid">
+      <div class="pay-card">
+        <span>💵 Наличӣ:</span>
+        <strong id="p-cash">0 TJS</strong>
+      </div>
+      <div class="pay-card">
+        <span>💳 Карта ДС (Dushanbe City):</span>
+        <strong id="p-dc">0 TJS</strong>
+      </div>
+      <div class="pay-card">
+        <span>💳 Карта Алиф:</span>
+        <strong id="p-alif">0 TJS</strong>
+      </div>
+      <div class="pay-card debt">
+        <span>📕 Қарзҳо:</span>
+        <strong id="p-debt">0 TJS</strong>
+      </div>
+    </div>
+
+    <!-- Ҷадвали Асосии Молҳо -->
+    <div class="section">
+      <div class="section-header">
+        <h2>📦 Ҷадвали молҳо, фурӯш ва анбор</h2>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
+          <button class="btn-primary" onclick="addRow()">+ Иловаи сатри нав</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Сол</th>
+              <th>Моҳ</th>
+              <th>Рӯз</th>
+              <th>Мағоза</th>
+              <th>Категория</th>
+              <th>Номи мол</th>
+              <th>Ранг (Цвет)</th>
+              <th>Штук (Омад)</th>
+              <th>Рафт</th>
+              <th>Монд</th>
+              <th>Нархи омад</th>
+              <th>Нархи фурӯш</th>
+              <th>Фоида</th>
+              <th>Хароҷот</th>
+              <th>Доставчик</th>
+              <th>Наличӣ</th>
+              <th>Карта ДС</th>
+              <th>Карта Алиф</th>
+              <th>Қарзҳо</th>
+              <th>Фоидаи соф</th>
+              <th>Амал</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Равзанаи Воридшавӣ бо Почта / Айдии iPhone -->
+  <div id="email-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>🍎 Воридшавӣ бо Почта ё Айдии iPhone (@icloud.com)</h3>
+      <p>Почтаи iPhone (масалан, <code>nom@icloud.com</code>) ё Gmail-и худ ва як парол (ақаллан 6 аломат)-ро ворид кунед:</p>
+      <div class="form-grid">
+        <input type="email" id="auth-email" placeholder="Почта (масалан: name@icloud.com)" />
+        <input type="password" id="auth-pass" placeholder="Парол (ақаллан 6 рақам ё ҳарф)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="emailLogin()">🔑 Ворид шудан</button>
+        <button class="btn-info" onclick="emailRegister()">📝 Сабти ном (Аккаунти нав)</button>
+        <button class="btn-secondary" onclick="closeEmailModal()">Пӯшидан</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Равзанаи Танзимоти Cloud Firebase -->
+  <div id="firebase-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>⚙️ Пайваст кардани Cloud (Барои ҳамаи телефонҳо)</h3>
+      <p>Барои сабт дар аккаунт, танзимоти ройгони <b>Firebase</b>-ро ворид кунед:</p>
+      <ol class="steps">
+        <li>Ба <a href="https://google.com" target="_blank">google.com</a> даромада, проект созед.</li>
+        <li>Дар <b>Authentication → Sign-in method</b> тугмаҳои <b>Google</b> ва <b>Email/Password</b>-ро фаъол кунед.</li>
+        <li>Дар <b>Firestore Database</b> базаро созед (Start in test mode).</li>
+        <li>Ба <b>Project Settings → Your apps → Web</b> даромада, рамзҳои поёнро гузоред:</li>
+      </ol>
+      <div class="form-grid">
+        <input type="text" id="fb-apiKey" placeholder="apiKey" />
+        <input type="text" id="fb-authDomain" placeholder="authDomain" />
+        <input type="text" id="fb-projectId" placeholder="projectId" />
+        <input type="text" id="fb-appId" placeholder="appId" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveFirebaseConfig()">💾 Сабт ва Пайваст кардан</button>
+        <button class="btn-secondary" onclick="closeFirebaseModal()">Пӯшидан</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Скрипти асосӣ -->
+  <script>
+    const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
+    const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
+    const years = ["2024","2025","2026","2027"];
+
+    const daySelect = document.getElementById('f-day');
+    daySelect.innerHTML = '<option value="">Ҳамаи рӯзҳо</option>' +
+      Array.from({length: 31}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('');
+
+    let records = JSON.parse(localStorage.getItem('tj_pro_records')) || [
+      {
+        id: 1,
+        year: "2026",
+        month: "Декабр",
+        day: "27",
+        shop: "Корвон",
+        category: "Кепка",
+        name: "RUS Classic",
+        color: "Сурху сафед",
+        qty: 50,
+        sold: 30,
+        buy: 30,
+        sell: 55,
+        expense: 50,
+        courier: "Алишер",
+        cash: 1000,
+        dc: 400,
+        alif: 150,
+        debt: 100
+      }
+    ];
+
+    window.cloudSaveHook = null;
+    window.isCloudConnected = false;
+
+    function saveData() {
+      localStorage.setItem('tj_pro_records', JSON.stringify(records));
+      if (typeof window.cloudSaveHook === 'function') {
+        window.cloudSaveHook(records);
+      }
+    }
+
+    async function manualSave() {
+      localStorage.setItem('tj_pro_records', JSON.stringify(records));
+      const statusEl = document.getElementById('sync-status');
+
+      if (window.isCloudConnected && typeof window.cloudSaveHook === 'function') {
+        statusEl.textContent = "⏳ Дар ҳоли сабт ба аккаунт...";
+        try {
+          await window.cloudSaveHook(records);
+          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Дар ҳамаи телефонҳо мебарояд)";
+          alert("✅ Ҳамаи маълумот ба аккаунти шумо сабт шуд!");
+        } catch (e) {
+          statusEl.textContent = "❌ Хатогӣ ҳангоми сабт!";
+          alert("Хатогӣ ҳангоми сабт: " + e.message);
+        }
+      } else {
+        statusEl.textContent = "💾 Дар ин дастгоҳ сабт шуд. Барои сабт дар дигар телефон ворид шавед!";
+        alert("💾 Маълумот дар худи ҳамин дастгоҳ сабт шуд.\n\nБарои дидан дар iPhone ва дигар телефонҳо, бо '🍎 Почта / Айдии iPhone' ё '🔵 Google' ворид шавед.");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+    }
+
+    function addRow() {
+      const now = new Date();
+      records.unshift({
+        id: Date.now(),
+        year: String(now.getFullYear()),
+        month: months[now.getMonth()],
+        day: String(now.getDate()),
+        shop: "",
+        category: "Кепка",
+        name: "",
+        color: "",
+        qty: 1,
+        sold: 0,
+        buy: 0,
+        sell: 0,
+        expense: 0,
+        courier: "",
+        cash: 0,
+        dc: 0,
+        alif: 0,
+        debt: 0
+      });
+      saveData();
+      render();
+    }
+
+    function updateField(id, field, val) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','debt'];
+      item[field] = numFields.includes(field) ? (parseFloat(val) || 0) : val;
+      saveData();
+      updateRowCalculations(id);
+      calculateSummary();
+    }
+
+    function deleteRow(id) {
+      if (!confirm("Оё ин сатрро нест мекунед?")) return;
+      records = records.filter(r => r.id !== id);
+      saveData();
+      render();
+    }
+
+    function resetFilters() {
+      document.getElementById('f-year').value = '';
+      document.getElementById('f-month').value = '';
+      document.getElementById('f-day').value = '';
+      document.getElementById('f-shop').value = '';
+      document.getElementById('f-cat').value = '';
+      document.getElementById('f-search').value = '';
+      render();
+    }
+
+    function getFiltered() {
+      const fy = document.getElementById('f-year').value;
+      const fm = document.getElementById('f-month').value;
+      const fd = document.getElementById('f-day').value;
+      const fshop = document.getElementById('f-shop').value.toLowerCase();
+      const fcat = document.getElementById('f-cat').value;
+      const fs = document.getElementById('f-search').value.toLowerCase();
+
+      return records.filter(r => {
+        if (fy && r.year !== fy) return false;
+        if (fm && r.month !== fm) return false;
+        if (fd && String(r.day) !== fd) return false;
+        if (fshop && !(r.shop || '').toLowerCase().includes(fshop)) return false;
+        if (fcat && r.category !== fcat) return false;
+        if (fs) {
+          const text = `${r.name} ${r.color} ${r.courier} ${r.shop}`.toLowerCase();
+          if (!text.includes(fs)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateRowCalculations(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const left = r.qty - r.sold;
+      const profit = (r.sold * r.sell) - (r.sold * r.buy);
+      const net = profit - r.expense;
+
+      const elLeft = document.getElementById('left-' + id);
+      const elProfit = document.getElementById('profit-' + id);
+      const elNet = document.getElementById('net-' + id);
+
+      if (elLeft) elLeft.textContent = left;
+      if (elProfit) {
+        elProfit.textContent = profit.toFixed(1);
+        elProfit.className = profit >= 0 ? 'green' : 'red';
+      }
+      if (elNet) {
+        elNet.textContent = net.toFixed(1);
+        elNet.className = net >= 0 ? 'green' : 'red';
+      }
+    }
+
+    function calculateSummary() {
+      const list = getFiltered();
+      let qty = 0, sold = 0, left = 0, cost = 0, sales = 0, profit = 0, exp = 0;
+      let cash = 0, dc = 0, alif = 0, debt = 0;
+
+      list.forEach(r => {
+        const rowLeft = r.qty - r.sold;
+        const rowCost = r.sold * r.buy;
+        const rowSales = r.sold * r.sell;
+        const rowProfit = rowSales - rowCost;
+
+        qty += r.qty;
+        sold += r.sold;
+        left += rowLeft;
+        cost += rowCost;
+        sales += rowSales;
+        profit += rowProfit;
+        exp += r.expense;
+
+        cash += r.cash;
+        dc += r.dc;
+        alif += r.alif;
+        debt += r.debt;
+      });
+
+      const net = profit - exp;
+
+      document.getElementById('s-qty').textContent = qty;
+      document.getElementById('s-sold').textContent = sold;
+      document.getElementById('s-left').textContent = left;
+      document.getElementById('s-cost').textContent = cost.toFixed(1) + ' TJS';
+      document.getElementById('s-sales').textContent = sales.toFixed(1) + ' TJS';
+      document.getElementById('s-profit').textContent = profit.toFixed(1) + ' TJS';
+      document.getElementById('s-exp').textContent = exp.toFixed(1) + ' TJS';
+      document.getElementById('s-net').textContent = net.toFixed(1) + ' TJS';
+
+      document.getElementById('p-cash').textContent = cash.toFixed(1) + ' TJS';
+      document.getElementById('p-dc').textContent = dc.toFixed(1) + ' TJS';
+      document.getElementById('p-alif').textContent = alif.toFixed(1) + ' TJS';
+      document.getElementById('p-debt').textContent = debt.toFixed(1) + ' TJS';
+    }
+
+    function render() {
+      const list = getFiltered();
+      const tbody = document.getElementById('table-body');
+
+      tbody.innerHTML = list.map(r => {
+        const left = r.qty - r.sold;
+        const profit = (r.sold * r.sell) - (r.sold * r.buy);
+        const net = profit - r.expense;
+
+        return `
+          <tr>
+            <td>
+              <select onchange="updateField(${r.id}, 'year', this.value)">
+                ${years.map(y => `<option value="${y}" ${r.year === y ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+            </td>
+            <td>
+              <select onchange="updateField(${r.id}, 'month', this.value)">
+                ${months.map(m => `<option value="${m}" ${r.month === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </td>
+            <td>
+              <select onchange="updateField(${r.id}, 'day', this.value)">
+                ${Array.from({length: 31}, (_, i) => i + 1).map(d => `<option value="${d}" ${String(r.day) === String(d) ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </td>
+            <td><input type="text" value="${r.shop || ''}" placeholder="Мағоза" oninput="updateField(${r.id}, 'shop', this.value)"></td>
+            <td>
+              <select onchange="updateField(${r.id}, 'category', this.value)">
+                ${categories.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </td>
+            <td><input type="text" value="${r.name || ''}" placeholder="Ном" oninput="updateField(${r.id}, 'name', this.value)"></td>
+            <td><input type="text" value="${r.color || ''}" placeholder="Ранг" oninput="updateField(${r.id}, 'color', this.value)"></td>
+            <td><input type="number" value="${r.qty}" oninput="updateField(${r.id}, 'qty', this.value)"></td>
+            <td><input type="number" value="${r.sold}" oninput="updateField(${r.id}, 'sold', this.value)"></td>
+            <td id="left-${r.id}" class="bold">${left}</td>
+            <td><input type="number" value="${r.buy}" oninput="updateField(${r.id}, 'buy', this.value)"></td>
+            <td><input type="number" value="${r.sell}" oninput="updateField(${r.id}, 'sell', this.value)"></td>
+            <td id="profit-${r.id}" class="${profit >= 0 ? 'green' : 'red'}">${profit.toFixed(1)}</td>
+            <td><input type="number" value="${r.expense}" oninput="updateField(${r.id}, 'expense', this.value)"></td>
+            <td><input type="text" value="${r.courier || ''}" placeholder="Доставчик" oninput="updateField(${r.id}, 'courier', this.value)"></td>
+            <td><input type="number" value="${r.cash}" oninput="updateField(${r.id}, 'cash', this.value)"></td>
+            <td><input type="number" value="${r.dc}" oninput="updateField(${r.id}, 'dc', this.value)"></td>
+            <td><input type="number" value="${r.alif}" oninput="updateField(${r.id}, 'alif', this.value)"></td>
+            <td><input type="number" value="${r.debt}" oninput="updateField(${r.id}, 'debt', this.value)"></td>
+            <td id="net-${r.id}" class="${net >= 0 ? 'green' : 'red'}">${net.toFixed(1)}</td>
+            <td><button class="btn-danger" onclick="deleteRow(${r.id})">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      calculateSummary();
+    }
+
+    function exportCSV() {
+      let csv = '\uFEFFСол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Қарзҳо,Фоидаи соф\n';
+      getFiltered().forEach(r => {
+        const left = r.qty - r.sold;
+        const profit = (r.sold * r.sell) - (r.sold * r.buy);
+        const net = profit - r.expense;
+        csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash},${r.dc},${r.alif},${r.debt},${net}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'hisobi-tijorat-pro.csv';
+      link.click();
+    }
+
+    function openEmailModal() {
+      document.getElementById('email-modal').classList.remove('hidden');
+    }
+
+    function closeEmailModal() {
+      document.getElementById('email-modal').classList.add('hidden');
+    }
+
+    function openFirebaseModal() {
+      const saved = JSON.parse(localStorage.getItem('tj_firebase_config')) || {};
+      document.getElementById('fb-apiKey').value = saved.apiKey || '';
+      document.getElementById('fb-authDomain').value = saved.authDomain || '';
+      document.getElementById('fb-projectId').value = saved.projectId || '';
+      document.getElementById('fb-appId').value = saved.appId || '';
+      document.getElementById('firebase-modal').classList.remove('hidden');
+    }
+
+    function closeFirebaseModal() {
+      document.getElementById('firebase-modal').classList.add('hidden');
+    }
+
+    function saveFirebaseConfig() {
+      const cfg = {
+        apiKey: document.getElementById('fb-apiKey').value.trim(),
+        authDomain: document.getElementById('fb-authDomain').value.trim(),
+        projectId: document.getElementById('fb-projectId').value.trim(),
+        appId: document.getElementById('fb-appId').value.trim()
+      };
+      if (!cfg.apiKey || !cfg.projectId) {
+        alert("Лутфан apiKey ва projectId-ро ворид кунед!");
+        return;
+      }
+      localStorage.setItem('tj_firebase_config', JSON.stringify(cfg));
+      closeFirebaseModal();
+      location.reload();
+    }
+
+    render();
+  </script>
+
+  <!-- Пайвасти расмии Firebase (Google + Айдии iPhone/Email) -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import {
+      getAuth,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://gstatic.com";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+
+    const savedConfig = JSON.parse(localStorage.getItem('tj_firebase_config'));
+    let auth = null;
+    let db = null;
+
+    if (savedConfig && savedConfig.apiKey) {
+      try {
+        const app = initializeApp(savedConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            window.isCloudConnected = true;
+            document.getElementById('btn-google-login').classList.add('hidden');
+            document.getElementById('btn-email-login').classList.add('hidden');
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
+            document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Маълумот дар iPhone ва ҳамаи телефонҳо сабт мешавад";
+
+            window.cloudSaveHook = async (data) => {
+              await setDoc(doc(db, "users", user.uid), { records: data }, { merge: true });
+            };
+
+            onSnapshot(doc(db, "users", user.uid), (snap) => {
+              if (snap.exists() && snap.data().records) {
+                records = snap.data().records;
+                localStorage.setItem('tj_pro_records', JSON.stringify(records));
+                render();
+              } else {
+                window.cloudSaveHook(records);
+              }
+            });
+          } else {
+            window.isCloudConnected = false;
+            document.getElementById('btn-google-login').classList.remove('hidden');
+            document.getElementById('btn-email-login').classList.remove('hidden');
+            document.getElementById('user-info').classList.add('hidden');
+            window.cloudSaveHook = null;
+          }
+        });
+      } catch (e) {
+        console.error("Firebase error:", e);
+      }
+    }
+
+    window.googleLogin = async function() {
+      if (!auth) {
+        alert("Аввал тугмаи '⚙️ Танзимоти Cloud'-ро пахш карда, рамзҳои Firebase-ро ворид кунед!");
+        openFirebaseModal();
+        return;
+      }
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        alert("Хатогӣ: " + e.message);
+      }
+    };
+
+    window.emailLogin = async function() {
+      if (!auth) {
+        alert("Аввал тугмаи '⚙️ Танзимоти Cloud'-ро пахш карда, рамзҳои Firebase-ро ворид кунед!");
+        closeEmailModal();
+        openFirebaseModal();
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value.trim();
+      if (!email || !pass) return alert("Почта ва паролро ворид кунед!");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        closeEmailModal();
+      } catch (e) {
+        alert("Хатогӣ (агар бори аввал бошед, тугмаи 'Сабти ном'-ро пахш кунед): " + e.message);
+      }
+    };
+
+    window.emailRegister = async function() {
+      if (!auth) {
+        alert("Аввал тугмаи '⚙️ Танзимоти Cloud'-ро пахш карда, рамзҳои Firebase-ро ворид кунед!");
+        closeEmailModal();
+        openFirebaseModal();
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value.trim();
+      if (!email || pass.length < 6) return alert("Почта ва пароли на кам аз 6 аломатро ворид кунед!");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        closeEmailModal();
+        alert("✅ Аккаунти шумо сохта шуд ва ҳамаи маълумот сабт гардид!");
+      } catch (e) {
+        alert("Хатогӣ: " + e.message);
+      }
+    };
+
+    window.accountLogout = async function() {
+      if (auth) await signOut(auth);
+    };
+  </script>
+</body>
+</html>
