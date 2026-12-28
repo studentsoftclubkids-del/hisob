@@ -1,6 +1,6 @@
-Марҳамат, ҳар ду файли пурра, охирин ва бе ягон хатогӣ (index.html ва style.css) — бо копияи лукси Дафтар & Saldo, қулфи PIN-код, нусхаи эҳтиётии Backup ва пайвасти Firebase дар як ҷо оварда шуданд.
+Марҳамат, ҳар ду файли пурра, тоза ва бе ягон сатри шикаста (index.html ва style.css) — бо дизайни лукси Дафтар & Saldo, қулфи PIN-код, Backup ва пайвасти Firebase дар як ҷо оварда шуданд.
 
-1. Файли index.html (Коди пурра ва тайёр)
+1. Файли index.html (Коди пурра ва ислоҳшуда)
 
 Ин кодро нусхабардорӣ карда, ба index.html гузоред:
 html
@@ -49,7 +49,7 @@ html
           </div>
           <div class="app-pill-text">
             <strong>Дафтар & Saldo</strong>
-            <small>Қарзҳо ва Муштариён</small>
+            <small>Қарзҳо, Муштариён ва Касса</small>
           </div>
         </button>
       </div>
@@ -307,7 +307,7 @@ html
     </div>
   </div>
 
-  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup JSON — то ҳеҷ муштарӣ гум нашавад) -->
+  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup JSON) -->
   <div id="backup-modal" class="modal hidden">
     <div class="modal-content">
       <h3>📦 Нусхаи Эҳтиётӣ (Захираи 100% бехатар)</h3>
@@ -365,7 +365,7 @@ html
     </div>
   </div>
 
-  <!-- Равзанаи Чати Молии Одам (Мисли асли Дафтар ва Saldo) -->
+  <!-- Равзанаи Чати Молии Одам -->
   <div id="tx-modal" class="modal hidden">
     <div class="modal-content" style="max-width: 580px; max-height: 92vh; overflow-y: auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
@@ -454,7 +454,6 @@ html
 
   <!-- Скрипти асосӣ -->
   <script>
-    // 1. Қулфи PIN-код
     function checkLockOnStart() {
       const savedPin = localStorage.getItem('tj_app_pin');
       if (savedPin && sessionStorage.getItem('tj_unlocked') !== 'true') {
@@ -494,16 +493,11 @@ html
 
     checkLockOnStart();
 
-    // 2. Нусхаи эҳтиётӣ (Backup JSON)
     function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
     function downloadBackupFile() {
-      const payload = {
-        date: new Date().toISOString(),
-        records,
-        ledgerClients
-      };
+      const payload = { date: new Date().toISOString(), records, ledgerClients };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -531,7 +525,6 @@ html
       reader.readAsText(file);
     }
 
-    // 3. Танзимоти Ҷадвал ва Захира
     const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
@@ -789,7 +782,6 @@ html
       calculateSummary();
     }
 
-    // --- Дафтар & Saldo (Барномаи Воҳид) ---
     function openNewClientModal() {
       const currentSys = document.getElementById('ld-type-filter').value;
       document.getElementById('nc-system').value = (currentSys === 'Saldo') ? 'Saldo' : 'Дафтар';
@@ -1104,19 +1096,19 @@ html
                 if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
                 switchView(currentView);
               } else {
-                window.cloudSaveHook(records, ledger
+                window.cloudSaveHook(records, ledgerClients);
+              }
+            });
+          } else {
+            window.isCloudConnected = false;
+            document.getElementById('btn-google-login').classList.remove('hidden');
+            document.getElementById('btn-email-login').classList.remove('hidden');
+            document.getElementById('user-info').classList.add('hidden');
+            window.cloudSaveHook = null;
+          }
+        });
+      
 Используйте код с осторожностью.
-Clients);
-}
-});
-} else {
-window.isCloudConnected = false;
-document.getElementById('btn-google-login').classList.remove('hidden');
-document.getElementById('btn-email-login').classList.remove('hidden');
-document.getElementById('user-info').classList.add('hidden');
-window.cloudSaveHook = null;
-}
-});
 } catch (e) { console.error(e); }
 }
 window.googleLogin = async function() {
@@ -1572,5 +1564,5 @@ box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 <FollowUp>
-Ҳар ду файлро сабт карда, саҳифаи сайтро бо `Ctrl + Shift + R` навсозӣ кунед — акнун ҳамаи ороиши лукс, қулфи PIN-код, Backup ва Дафтар & Saldo пурра ба кор медароянд!
+Ҳар ду файлро ба GitHub гузошта сабт кунед — баъд саҳифаро бо `Ctrl + Shift + R` навсозӣ кунед, то тугмаи **«Дафтар & Saldo»** ва тамоми имкониятҳои нав бе мушкил кор кунанд!
 </FollowUp>
