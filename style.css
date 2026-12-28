@@ -1,18 +1,8 @@
-Бале, ҳамаи функсияҳои аслии барномаҳои «Дафтар» ва «Saldo»-ро дар як тугмаи воҳид («Дафтар & Saldo») бе ягон такрор ҷамъ кардам, то вақте ба он дароед, айнан мисли асли приложения кор кунад ва ҳеҷ маълумоти муштариён гум нашавад.
+Марҳамат, ҳар ду файли пурра, охирин ва бе ягон хатогӣ (index.html ва style.css) — бо копияи лукси Дафтар & Saldo, қулфи PIN-код, нусхаи эҳтиётии Backup ва пайвасти Firebase дар як ҷо оварда шуданд.
 
-Чӣ чизҳои муҳим илова ва такмил шуданд (бе такрори функсияҳо):
+1. Файли index.html (Коди пурра ва тайёр)
 
-1. Захираи дучанда (Муҳофизат аз гум шудани муштариён):
-	• Ҳамаи маълумоти муштариён ҳам дар хотираи дохилии телефон/компютер, ҳам дар аккаунти Google / iPhone (Cloud) ва ҳам бо тугмаи «💾 Нусхаи эҳтиётӣ (Backup JSON)» сабт мешавад, то ҳатто агар браузер тоза шавад ҳам, бо як пахш ҳамаи муштариён барқарор шаванд.
-2. Ҳамаи функсияҳои аслии Дафтар ва Saldo дар як ҷо:
-	• Тақсими дақиқи тарафҳо: 🔴 Ба ман медиҳанд (Қарзи онҳо) ва 🟢 Ман медиҳам / Пардохт шуд.
-	• Огоҳиномаи мӯҳлат (Просрочка): Агар мӯҳлати баргардонидани қарзи ягон муштарӣ гузашта бошад ё имрӯз бошад, дар корти ӯ нишонаи огоҳкунандаи сурх/зард мебарояд.
-	• Филтри 4-тарафа: Ҳамааш | 🔴 Қарздорон | ⏰ Мӯҳлаташ гузашта | 🟢 Ҳисоб баробар.
-	• Чати молии муштарӣ (мисли приложенияи аслӣ): Сабти ҳар як амалиёт бо сана ва соат, таҳрир/нест кардани амалиёти хато, занги мустақим (📞), фиристодани ҳисобот ба WhatsApp (💬) ва чопи чек (🖨️).
-
-1. Файли index.html (Коди пурра ва бе такрор)
-
-Коди кӯҳнаи index.html-ро пурра тоза карда, ҳамин кодро гузоред:
+Ин кодро нусхабардорӣ карда, ба index.html гузоред:
 html
 <!DOCTYPE html>
 <html lang="tg">
@@ -1087,34 +1077,37 @@ html
     const savedConfig = JSON.parse(localStorage.getItem('tj_firebase_config'));
     let auth = null, db = null;
 
-    if (savedConfig &&
+    if (savedConfig && savedConfig.apiKey) {
+      try {
+        const app = initializeApp(savedConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            window.isCloudConnected = true;
+            document.getElementById('btn-google-login').classList.add('hidden');
+            document.getElementById('btn-email-login').classList.add('hidden');
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
+            document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳамаи муштариён ва ҳисобҳо дар ҳамаи телефонҳо сабт мешаванд";
+
+            window.cloudSaveHook = async (data, lList) => {
+              await setDoc(doc(db, "users", user.uid), {
+                records: data, unifiedLedger: lList
+              }, { merge: true });
+            };
+
+            onSnapshot(doc(db, "users", user.uid), (snap) => {
+              if (snap.exists()) {
+                if (snap.data().records) { records = snap.data().records; localStorage.setItem('tj_pro_records', JSON.stringify(records)); }
+                if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
+                switchView(currentView);
+              } else {
+                window.cloudSaveHook(records, ledger
 Используйте код с осторожностью.
-savedConfig.apiKey) {
-try {
-const app = initializeApp(savedConfig);
-auth = getAuth(app);
-db = getFirestore(app);
-onAuthStateChanged(auth, (user) => {
-if (user) {
-window.isCloudConnected = true;
-document.getElementById('btn-google-login').classList.add('hidden');
-document.getElementById('btn-email-login').classList.add('hidden');
-document.getElementById('user-info').classList.remove('hidden');
-document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
-document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳамаи муштариён ва ҳисобҳо дар ҳамаи телефонҳо сабт мешаванд";
-window.cloudSaveHook = async (data, lList) => {
-await setDoc(doc(db, "users", user.uid), {
-records: data, unifiedLedger: lList
-}, { merge: true });
-};
-onSnapshot(doc(db, "users", user.uid), (snap) => {
-  if (snap.exists()) {
-    if (snap.data().records) { records = snap.data().records; localStorage.setItem('tj_pro_records', JSON.stringify(records)); }
-    if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
-    switchView(currentView);
-  } else {
-    window.cloudSaveHook(records, ledgerClients);
-  }
+Clients);
+}
 });
 } else {
 window.isCloudConnected = false;
@@ -1148,9 +1141,9 @@ window.accountLogout = async function() { if (auth) await signOut(auth); };
 
 
 ```
-2. Файли style.css (бо нишонаи огоҳиномаи мӯҳлат ва тарҳи мобилӣ)
+2. Файли style.css (Коди пурра ва лукс)
 
-Коди кӯҳнаи style.css-ро пурра тоза карда, ҳамин кодро гузоред:
+Ин кодро нусхабардорӣ карда, ба style.css гузоред:
 css
 :root {
   --bg: #f1f5f9;
@@ -1264,7 +1257,7 @@ box-shadow: 0 0 0 1px #3b82f6;
 }
 .app-pill.active-ledger {
 border-color: #10b981;
-background: linear-gradient(135deg, rgba(22, 163, 74, 0.18), rgba(124, 58, 237, 0.18));
+background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(124, 58, 237, 0.22));
 box-shadow: 0 0 0 1px #10b981;
 }
 .dual-logos {
@@ -1284,15 +1277,15 @@ color: #fff;
 font-size: 1rem;
 }
 .app-icon.large {
-width: 44px;
-height: 44px;
-font-size: 1.25rem;
-border-radius: 11px;
+width: 46px;
+height: 46px;
+font-size: 1.3rem;
+border-radius: 12px;
 }
 .icon-trade { background: #2563eb; }
 .icon-daftar { background: #16a34a; font-size: 1.15rem; }
 .icon-saldo { background: #6d28d9; font-size: 0.7rem; letter-spacing: -0.3px; }
-.icon-saldo.large { font-size: 0.9rem; }
+.icon-saldo.large { font-size: 0.92rem; }
 .app-pill-text { display: flex; flex-direction: column; }
 .app-pill-text strong { font-size: 0.88rem; }
 .app-pill-text small { font-size: 0.72rem; color: var(--muted); }
@@ -1327,124 +1320,128 @@ button:hover { opacity: 0.92; }
 .btn-info { background: var(--info); color: #fff; }
 .btn-secondary { background: var(--border); color: var(--text); }
 .btn-danger { background: var(--danger); color: #fff; padding: 5px 9px; }
-/* Сарлавҳаи Дафтар & Saldo */
+/* Сарлавҳаи Лукси Дафтар & Saldo */
 .ledger-header {
 display: flex;
 flex-wrap: wrap;
 justify-content: space-between;
 align-items: center;
 gap: 14px;
-padding: 16px 20px;
-border-radius: 14px;
+padding: 18px 22px;
+border-radius: 16px;
 margin-bottom: 14px;
-background: var(--card);
+background: linear-gradient(135deg, rgba(22, 163, 74, 0.12), rgba(109, 40, 217, 0.14)), var(--card);
 border: 1px solid var(--border);
 border-left: 5px solid #16a34a;
 border-right: 5px solid #7c3aed;
 }
 .banner-title { display: flex; align-items: center; gap: 14px; }
-.banner-title h2 { margin: 0; font-size: 1.25rem; }
+.banner-title h2 { margin: 0; font-size: 1.3rem; }
 .banner-title p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
-/* Ду карточкаи калони мобилӣ */
+/* Ду карточкаи калони лукс */
 .ledger-top-cards {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-gap: 12px;
+gap: 14px;
 margin-bottom: 14px;
 }
 .l-card {
 background: var(--card);
 border: 1px solid var(--border);
-border-radius: 14px;
-padding: 16px 20px;
+border-radius: 16px;
+padding: 18px 22px;
 display: flex;
 justify-content: space-between;
 align-items: center;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
-.l-give { border-left: 5px solid #ef4444; }
-.l-paid { border-left: 5px solid #10b981; }
-.l-badge { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
-.l-big-val { font-size: 1.65rem; font-weight: 800; margin: 4px 0; }
+.l-give { border-left: 6px solid #ef4444; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), transparent), var(--card); }
+.l-paid { border-left: 6px solid #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), transparent), var(--card); }
+.l-badge { font-size: 0.76rem; font-weight: 700; color: var(--muted); letter-spacing: 0.3px; }
+.l-big-val { font-size: 1.75rem; font-weight: 800; margin: 6px 0; }
 .l-give .l-big-val { color: #ef4444; }
 .l-paid .l-big-val { color: #10b981; }
-.l-icon { font-size: 2rem; }
-/* Рӯйхати сатрҳои мобилӣ (Дафтар & Saldo) */
+.l-icon { font-size: 2.2rem; }
+/* Рӯйхати сатрҳои мобилӣ (Копияи аслии Дафтар & Saldo) */
 .ledger-rows {
 display: flex;
 flex-direction: column;
-gap: 8px;
+gap: 10px;
 }
 .ledger-item {
 display: flex;
 justify-content: space-between;
 align-items: center;
-gap: 12px;
-padding: 12px 14px;
+gap: 14px;
+padding: 14px 18px;
 background: var(--bg);
 border: 1px solid var(--border);
-border-radius: 12px;
+border-radius: 14px;
 cursor: pointer;
-transition: transform 0.15s;
+transition: all 0.2s;
 }
 .ledger-item:hover {
-border-color: var(--primary);
+border-color: #10b981;
+transform: translateY(-1px);
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 .li-left {
 display: flex;
 align-items: center;
-gap: 12px;
+gap: 14px;
 flex: 1;
 }
 .li-name {
 font-weight: 700;
-font-size: 1rem;
+font-size: 1.05rem;
 display: flex;
 flex-wrap: wrap;
 align-items: center;
-gap: 6px;
+gap: 8px;
 }
 .li-sub {
-font-size: 0.78rem;
+font-size: 0.8rem;
 color: var(--muted);
-margin-top: 3px;
+margin-top: 4px;
 }
 .li-right {
 text-align: right;
+margin-right: 8px;
 }
 .li-amount {
-font-size: 1.08rem;
+font-size: 1.15rem;
 font-weight: 800;
 }
 .sys-tag {
-font-size: 0.68rem;
-padding: 2px 7px;
+font-size: 0.7rem;
+padding: 3px 8px;
 border-radius: 6px;
 font-weight: 700;
 }
-.tag-daftar { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+.tag-daftar { background: rgba(22, 163, 74, 0.22); color: #4ade80; }
 .tag-saldo { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
 .tag-overdue { background: rgba(239, 68, 68, 0.25); color: #f87171; }
 .avatar {
-width: 40px;
-height: 40px;
+width: 44px;
+height: 44px;
 border-radius: 50%;
 display: flex;
 align-items: center;
 justify-content: center;
 font-weight: 800;
 color: #fff;
-font-size: 1.05rem;
+font-size: 1.15rem;
 flex-shrink: 0;
 }
-.av-daftar { background: #16a34a; }
-.av-saldo { background: #7c3aed; }
+.av-daftar { background: linear-gradient(135deg, #16a34a, #059669); }
+.av-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
 .tx-list { display: flex; flex-direction: column; gap: 8px; }
 .tx-row {
 display: flex;
 justify-content: space-between;
 align-items: center;
-padding: 10px 12px;
-border-radius: 8px;
+padding: 10px 14px;
+border-radius: 10px;
 background: var(--bg);
 border: 1px solid var(--border);
 }
@@ -1452,8 +1449,8 @@ border: 1px solid var(--border);
 .filter-group { display: flex; flex-direction: column; gap: 4px; }
 .filter-group label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
 input, select {
-padding: 7px 8px;
-border-radius: 6px;
+padding: 8px 10px;
+border-radius: 8px;
 border: 1px solid var(--border);
 background: var(--bg);
 color: var(--text);
@@ -1550,7 +1547,7 @@ td select { width: 88px; }
 .modal {
 position: fixed;
 inset: 0;
-background: rgba(0, 0, 0, 0.75);
+background: rgba(0, 0, 0, 0.78);
 display: flex;
 justify-content: center;
 align-items: center;
@@ -1562,9 +1559,10 @@ z-index: 100;
 background: var(--card);
 border: 1px solid var(--border);
 padding: 20px;
-border-radius: 14px;
+border-radius: 16px;
 max-width: 520px;
 width: 100%;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 .modal-content h3 { margin-top: 0; color: var(--primary); }
 .steps { font-size: 0.85rem; line-height: 1.5; padding-left: 18px; }
@@ -1574,5 +1572,5 @@ width: 100%;
 .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 <FollowUp>
-Ҳар ду файлро ба GitHub гузошта сабт кунед; агар барои пайваст кардани **Firebase (Cloud)** ба ягон саҳифа расидед, скриншоташро партоед, то якҷоя танзим кунем!
+Ҳар ду файлро сабт карда, саҳифаи сайтро бо `Ctrl + Shift + R` навсозӣ кунед — акнун ҳамаи ороиши лукс, қулфи PIN-код, Backup ва Дафтар & Saldo пурра ба кор медароянд!
 </FollowUp>
