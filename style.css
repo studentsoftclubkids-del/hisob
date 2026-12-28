@@ -157,7 +157,7 @@ input, select {
 
 .payment-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -165,47 +165,55 @@ input, select {
 .pay-card {
   background: var(--card);
   border: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
-/* Карта ДС — Кабуди сард */
-.payment-grid .pay-card:nth-child(2) {
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.08);
-}
-.payment-grid .pay-card:nth-child(2) span,
-.payment-grid .pay-card:nth-child(2) strong {
-  color: #0284c7;
-}
-body.dark .payment-grid .pay-card:nth-child(2) span,
-body.dark .payment-grid .pay-card:nth-child(2) strong {
-  color: #38bdf8;
-}
+/* 1. Карта ДС — Кабуди сард (Сурати 1) */
+.card-dc { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
+.card-dc span, .card-dc strong, .col-dc { color: #0284c7; }
+body.dark .card-dc span, body.dark .card-dc strong, body.dark .col-dc { color: #38bdf8; }
+.cell-dc input { border-color: rgba(56, 189, 248, 0.6); color: #0284c7; font-weight: 700; }
+body.dark .cell-dc input { color: #38bdf8; }
 
-/* Карта Алиф — Сабз */
-.payment-grid .pay-card:nth-child(3) {
-  border-color: rgba(16, 185, 129, 0.5);
-  background: rgba(16, 185, 129, 0.08);
-}
-.payment-grid .pay-card:nth-child(3) span,
-.payment-grid .pay-card:nth-child(3) strong {
-  color: #059669;
-}
-body.dark .payment-grid .pay-card:nth-child(3) span,
-body.dark .payment-grid .pay-card:nth-child(3) strong {
-  color: #10b981;
-}
+/* 2. Карта Алиф — Сабзи баланд */
+.card-alif { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
+.card-alif span, .card-alif strong, .col-alif { color: #059669; }
+body.dark .card-alif span, body.dark .card-alif strong, body.dark .col-alif { color: #10b981; }
+.cell-alif input { border-color: rgba(16, 185, 129, 0.6); color: #059669; font-weight: 700; }
+body.dark .cell-alif input { color: #10b981; }
 
-/* Қарзҳо — Сурх */
-.pay-card.debt {
-  border-color: rgba(239, 68, 68, 0.5);
-}
-.pay-card.debt strong { color: var(--danger); }
+/* 3. Saldo — Бунафш (Сурати 3) */
+.card-saldo { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
+.card-saldo span, .card-saldo strong, .col-saldo { color: #7c3aed; }
+body.dark .card-saldo span, body.dark .card-saldo strong, body.dark .col-saldo { color: #a78bfa; }
+.cell-saldo input { border-color: rgba(139, 92, 246, 0.6); color: #7c3aed; font-weight: 700; }
+body.dark .cell-saldo input { color: #a78bfa; }
+
+/* 4. Сбербанк / Перевод — Кабуди тира (Сурати 4) */
+.card-sber { border-color: rgba(37, 99, 235, 0.6); background: rgba(37, 99, 235, 0.1); }
+.card-sber span, .card-sber strong, .col-sber { color: #1d4ed8; }
+body.dark .card-sber span, body.dark .card-sber strong, body.dark .col-sber { color: #60a5fa; }
+.cell-sber input { border-color: rgba(37, 99, 235, 0.6); color: #1d4ed8; font-weight: 700; }
+body.dark .cell-sber input { color: #60a5fa; }
+
+/* 5. Дафтар — Сабзи тоза (Сурати 5) */
+.card-daftar { border-color: rgba(22, 163, 74, 0.6); background: rgba(22, 163, 74, 0.1); }
+.card-daftar span, .card-daftar strong, .col-daftar { color: #15803d; }
+body.dark .card-daftar span, body.dark .card-daftar strong, body.dark .col-daftar { color: #4ade80; }
+.cell-daftar input { border-color: rgba(22, 163, 74, 0.6); color: #15803d; font-weight: 700; }
+body.dark .cell-daftar input { color: #4ade80; }
+
+/* 6. Қарзҳо — Сурхи равшан (Сурати 2) */
+.card-debt { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
+.card-debt span, .card-debt strong, .col-debt { color: #dc2626; }
+body.dark .card-debt span, body.dark .card-debt strong, body.dark .col-debt { color: #f87171; }
+.cell-debt input { border-color: rgba(239, 68, 68, 0.6); color: #dc2626; font-weight: 700; }
+body.dark .cell-debt input { color: #f87171; }
 
 .green { color: #10b981; font-weight: 700; }
 .red { color: #ef4444; font-weight: 700; }
@@ -239,7 +247,7 @@ body.dark .payment-grid .pay-card:nth-child(3) strong {
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 1550px;
+  min-width: 1750px;
 }
 
 th, td {
@@ -255,32 +263,8 @@ th {
   white-space: nowrap;
 }
 
-/* Сутуни Карта ДС дар ҷадвал (Кабуди сард) */
-th:nth-child(17) { color: #0284c7; }
-body.dark th:nth-child(17) { color: #38bdf8; }
-td:nth-child(17) input {
-  border-color: rgba(56, 189, 248, 0.6);
-  color: #0284c7;
-  font-weight: 700;
-}
-body.dark td:nth-child(17) input {
-  color: #38bdf8;
-}
-
-/* Сутуни Карта Алиф дар ҷадвал (Сабз) */
-th:nth-child(18) { color: #059669; }
-body.dark th:nth-child(18) { color: #10b981; }
-td:nth-child(18) input {
-  border-color: rgba(16, 185, 129, 0.6);
-  color: #059669;
-  font-weight: 700;
-}
-body.dark td:nth-child(18) input {
-  color: #10b981;
-}
-
 td input[type="text"] { width: 105px; }
-td input[type="number"] { width: 72px; }
+td input[type="number"] { width: 70px; }
 td select { width: 88px; }
 
 .modal {
