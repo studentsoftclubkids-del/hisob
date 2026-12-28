@@ -43,7 +43,7 @@
           </div>
           <div class="app-pill-text">
             <strong>Дафтар & Saldo</strong>
-            <small>Қарзҳо ва Муштариён</small>
+            <small>Қарзҳо, Муштариён ва Касса</small>
           </div>
         </button>
       </div>
@@ -301,7 +301,7 @@
     </div>
   </div>
 
-  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup JSON — то ҳеҷ муштарӣ гум нашавад) -->
+  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup JSON) -->
   <div id="backup-modal" class="modal hidden">
     <div class="modal-content">
       <h3>📦 Нусхаи Эҳтиётӣ (Захираи 100% бехатар)</h3>
@@ -359,7 +359,7 @@
     </div>
   </div>
 
-  <!-- Равзанаи Чати Молии Одам (Мисли асли Дафтар ва Saldo) -->
+  <!-- Равзанаи Чати Молии Одам -->
   <div id="tx-modal" class="modal hidden">
     <div class="modal-content" style="max-width: 580px; max-height: 92vh; overflow-y: auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
@@ -448,7 +448,6 @@
 
   <!-- Скрипти асосӣ -->
   <script>
-    // 1. Қулфи PIN-код
     function checkLockOnStart() {
       const savedPin = localStorage.getItem('tj_app_pin');
       if (savedPin && sessionStorage.getItem('tj_unlocked') !== 'true') {
@@ -488,16 +487,11 @@
 
     checkLockOnStart();
 
-    // 2. Нусхаи эҳтиётӣ (Backup JSON)
     function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
     function downloadBackupFile() {
-      const payload = {
-        date: new Date().toISOString(),
-        records,
-        ledgerClients
-      };
+      const payload = { date: new Date().toISOString(), records, ledgerClients };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -525,7 +519,6 @@
       reader.readAsText(file);
     }
 
-    // 3. Танзимоти Ҷадвал ва Захира
     const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
@@ -783,7 +776,6 @@
       calculateSummary();
     }
 
-    // --- Дафтар & Saldo (Барномаи Воҳид) ---
     function openNewClientModal() {
       const currentSys = document.getElementById('ld-type-filter').value;
       document.getElementById('nc-system').value = (currentSys === 'Saldo') ? 'Saldo' : 'Дафтар';
@@ -1098,4 +1090,15 @@
                 if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
                 switchView(currentView);
               } else {
-                window.cloudSaveHook(records, ledger
+                window.cloudSaveHook(records, ledgerClients);
+              }
+            });
+          } else {
+            window.isCloudConnected = false;
+            document.getElementById('btn-google-login').classList.remove('hidden');
+            document.getElementById('btn-email-login').classList.remove('hidden');
+            document.getElementById('user-info').classList.add('hidden');
+            window.cloudSaveHook = null;
+          }
+        });
+      
