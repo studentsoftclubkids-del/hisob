@@ -84,7 +84,48 @@
       <button class="btn-secondary" onclick="resetFilters()">🔄 Тоза кардан</button>
     </div>
 
-    <!-- Карточкаҳои Ҳисоботи Умумӣ -->
+    <!-- Ҷадвали Асосии Молҳо (ДАР БОЛО) -->
+    <div class="section">
+      <div class="section-header">
+        <h2>📦 Ҷадвали молҳо, фурӯш ва анбор</h2>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
+          <button class="btn-primary" onclick="addRow()">+ Иловаи сатри нав</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Сол</th>
+              <th>Моҳ</th>
+              <th>Рӯз</th>
+              <th>Мағоза</th>
+              <th>Категория</th>
+              <th>Номи мол</th>
+              <th>Ранг (Цвет)</th>
+              <th>Штук (Омад)</th>
+              <th>Рафт</th>
+              <th>Монд</th>
+              <th>Нархи омад</th>
+              <th>Нархи фурӯш</th>
+              <th>Фоида</th>
+              <th>Хароҷот</th>
+              <th>Доставчик</th>
+              <th>Наличӣ</th>
+              <th>Карта ДС</th>
+              <th>Карта Алиф</th>
+              <th>Қарзҳо</th>
+              <th>Фоидаи соф</th>
+              <th>Амал</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Карточкаҳои Ҳисоботи Умумӣ (ДАР ПОЁН) -->
     <div class="summary-grid">
       <div class="card">
         <div class="label">Ҳамагӣ Штук (Омад)</div>
@@ -137,47 +178,6 @@
       <div class="pay-card debt">
         <span>📕 Қарзҳо:</span>
         <strong id="p-debt">0 TJS</strong>
-      </div>
-    </div>
-
-    <!-- Ҷадвали Асосии Молҳо -->
-    <div class="section">
-      <div class="section-header">
-        <h2>📦 Ҷадвали молҳо, фурӯш ва анбор</h2>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
-          <button class="btn-primary" onclick="addRow()">+ Иловаи сатри нав</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Сол</th>
-              <th>Моҳ</th>
-              <th>Рӯз</th>
-              <th>Мағоза</th>
-              <th>Категория</th>
-              <th>Номи мол</th>
-              <th>Ранг (Цвет)</th>
-              <th>Штук (Омад)</th>
-              <th>Рафт</th>
-              <th>Монд</th>
-              <th>Нархи омад</th>
-              <th>Нархи фурӯш</th>
-              <th>Фоида</th>
-              <th>Хароҷот</th>
-              <th>Доставчик</th>
-              <th>Наличӣ</th>
-              <th>Карта ДС</th>
-              <th>Карта Алиф</th>
-              <th>Қарзҳо</th>
-              <th>Фоидаи соф</th>
-              <th>Амал</th>
-            </tr>
-          </thead>
-          <tbody id="table-body"></tbody>
-        </table>
       </div>
     </div>
   </div>
@@ -654,5 +654,3 @@
   </script>
 </body>
 </html>
-
-
