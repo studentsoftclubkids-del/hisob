@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ҳисоби Тиҷорат, Дафтар ва Saldo Premium</title>
+  <title>Ҳисоби Тиҷорат + Дафтар & Saldo</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body class="dark">
@@ -26,7 +26,7 @@
         <p id="sync-status">💾 Захира: Дар дастгоҳ (Local) — Барои ҳамаи телефонҳо ворид шавед</p>
       </div>
 
-      <!-- Тугмаҳои Логотипдори Барномаҳо дар боло -->
+      <!-- Тугмаи Ҳисоби Тиҷорат ва Тугмаи Якҷояи Логотипдори Дафтар + Saldo -->
       <div class="app-switchers">
         <button id="nav-trade" class="app-pill active" onclick="switchView('trade')">
           <span class="app-icon icon-trade">📊</span>
@@ -36,26 +36,21 @@
           </div>
         </button>
 
-        <button id="nav-daftar" class="app-pill" onclick="switchView('daftar')">
-          <span class="app-icon icon-daftar">Д</span>
-          <div class="app-pill-text">
-            <strong>Қарзҳо (Дафтар)</strong>
-            <small>Мисли приложенияи Дафтар</small>
+        <button id="nav-ledger" class="app-pill" onclick="switchView('ledger')">
+          <div class="dual-logos">
+            <span class="app-icon icon-daftar">Д</span>
+            <span class="app-icon icon-saldo">Saldo</span>
           </div>
-        </button>
-
-        <button id="nav-saldo" class="app-pill" onclick="switchView('saldo')">
-          <span class="app-icon icon-saldo">Saldo</span>
           <div class="app-pill-text">
-            <strong>Қарзҳо (Saldo)</strong>
-            <small>Мисли приложенияи Saldo</small>
+            <strong>Дафтар & Saldo</strong>
+            <small>Қарзҳо ва Муштариён</small>
           </div>
         </button>
       </div>
 
       <div class="actions">
         <button id="btn-manual-save" class="btn-primary" onclick="manualSave()">💾 Сахранит</button>
-        <button class="btn-secondary" onclick="openSecurityModal()" title="Гузоштани парол / PIN-код">🛡️ Қулф (PIN)</button>
+        <button class="btn-secondary" onclick="openSecurityModal()" title="Гузоштани парол / PIN-код">🛡️ Қулф</button>
         <div id="user-info" class="user-badge hidden">
           <span id="user-name"></span>
           <button class="btn-danger" onclick="accountLogout()">Баромадан</button>
@@ -218,7 +213,7 @@
           <span>💳 Карта Алиф:</span>
           <strong id="p-alif">0 TJS</strong>
         </div>
-        <div class="pay-card card-saldo" style="cursor:pointer;" onclick="switchView('saldo')">
+        <div class="pay-card card-saldo" style="cursor:pointer;" onclick="switchView('ledger', 'Saldo')">
           <span>🟣 Қарзҳо (Saldo) ↗</span>
           <strong id="p-saldo">0 TJS</strong>
         </div>
@@ -226,7 +221,7 @@
           <span>🔄 Сбербанк:</span>
           <strong id="p-sber">0 TJS</strong>
         </div>
-        <div class="pay-card card-daftar" style="cursor:pointer;" onclick="switchView('daftar')">
+        <div class="pay-card card-daftar" style="cursor:pointer;" onclick="switchView('ledger', 'Дафтар')">
           <span>📗 Қарзҳо (Дафтар) ↗</span>
           <strong id="p-daftar">0 TJS</strong>
         </div>
@@ -238,100 +233,65 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- БАХШИ 2: ҚАРЗҲО — ДАФТАР (АЙНАН МИСЛИ ПРИЛОЖЕНИЯИ ДАФТАР) -->
+    <!-- БАХШИ 2: ДАФТАР & SALDO (ПРИЛОЖЕНИЯИ ВОҲИДИ ҚАРЗҲО)        -->
     <!-- ========================================================= -->
-    <div id="view-daftar" class="hidden">
-      <div class="premium-banner banner-daftar">
+    <div id="view-ledger" class="hidden">
+      <!-- Сарлавҳаи барномаи Дафтар & Saldo -->
+      <div class="ledger-header">
         <div class="banner-title">
-          <span class="app-icon icon-daftar large">Д</span>
+          <div class="dual-logos">
+            <span class="app-icon icon-daftar large">Д</span>
+            <span class="app-icon icon-saldo large">Saldo</span>
+          </div>
           <div>
-            <h2>Қарзҳо — Дафтар</h2>
-            <p>Ҳисоби муштариён: Ӯ гирифт (+) / Ман гирифтам (−), огоҳиномаи WhatsApp ва таърихи пурра</p>
+            <h2>Дафтар & Saldo — Ҳисоби Қарзҳо</h2>
+            <p>Айнан мисли приложенияҳои Дафтар ва Saldo: бақайдгирии қарз, пардохт, паёми WhatsApp ва таърихи пурра</p>
           </div>
         </div>
-        <button class="btn-primary" style="background:#16a34a; padding:12px 18px; font-size:0.95rem;" onclick="openNewClientModal('daftar')">
-          + Иловаи одам ба Дафтар
+        <button class="btn-primary" style="padding:12px 20px; font-size:0.95rem;" onclick="openNewClientModal()">
+          + Иловаи одам
         </button>
       </div>
 
-      <div class="summary-grid">
-        <div class="card card-daftar">
-          <div class="label">Ҳамагӣ Одамҳо</div>
-          <div class="val" id="df-total-clients">0</div>
-        </div>
-        <div class="card">
-          <div class="label">Ҳамагӣ Қарз гирифтанд (+)</div>
-          <div class="val red" id="df-total-given">0 TJS</div>
-        </div>
-        <div class="card">
-          <div class="label">Ҳамагӣ Пардохт карданд (−)</div>
-          <div class="val green" id="df-total-paid">0 TJS</div>
-        </div>
-        <div class="card highlight" style="background:#16a34a;">
-          <div class="label">БОҚИМОНДАИ ҚАРЗИ ДАФТАР</div>
-          <div class="val" id="df-total-rem">0 TJS</div>
-        </div>
-      </div>
-
-      <div class="section">
-        <div class="filters-box" style="margin-bottom:14px;">
-          <input type="text" id="df-search" placeholder="🔍 Ҷустуҷӯи ном ё рақами телефон..." oninput="renderPremiumApp('daftar')" style="flex:1; min-width:200px;" />
-          <select id="df-filter" onchange="renderPremiumApp('daftar')">
-            <option value="all">Ҳамаи одамҳо</option>
-            <option value="debt">🔴 Қарздорон (Боқимонда > 0)</option>
-            <option value="paid">🟢 Қарзашро пурра дод (0)</option>
-          </select>
-        </div>
-        <div id="daftar-cards-grid" class="clients-grid"></div>
-      </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- БАХШИ 3: ҚАРЗҲО — SALDO (АЙНАН МИСЛИ ПРИЛОЖЕНИЯИ SALDO)   -->
-    <!-- ========================================================= -->
-    <div id="view-saldo" class="hidden">
-      <div class="premium-banner banner-saldo">
-        <div class="banner-title">
-          <span class="app-icon icon-saldo large">Saldo</span>
+      <!-- Ду карточкаи асосии мобилӣ (Ба ман медиҳанд / Пардохт шуд) -->
+      <div class="ledger-top-cards">
+        <div class="l-card l-give">
           <div>
-            <h2>Қарзҳо — Saldo</h2>
-            <p>Ҳисоби муштариён: Ӯ гирифт (+) / Ман гирифтам (−), огоҳиномаи WhatsApp ва таърихи пурра</p>
+            <span class="l-badge">🔴 БА МАН МЕДИҲАНД (БОҚИМОНДАИ ҚАРЗ)</span>
+            <div class="l-big-val" id="ld-total-rem">0.0 TJS</div>
+            <small id="ld-debtors-count">0 нафар қарздор</small>
           </div>
+          <div class="l-icon">📈</div>
         </div>
-        <button class="btn-primary" style="background:#7c3aed; padding:12px 18px; font-size:0.95rem;" onclick="openNewClientModal('saldo')">
-          + Иловаи одам ба Saldo
-        </button>
-      </div>
 
-      <div class="summary-grid">
-        <div class="card card-saldo">
-          <div class="label">Ҳамагӣ Одамҳо</div>
-          <div class="val" id="sl-total-clients">0</div>
-        </div>
-        <div class="card">
-          <div class="label">Ҳамагӣ Қарз гирифтанд (+)</div>
-          <div class="val red" id="sl-total-given">0 TJS</div>
-        </div>
-        <div class="card">
-          <div class="label">Ҳамагӣ Пардохт карданд (−)</div>
-          <div class="val green" id="sl-total-paid">0 TJS</div>
-        </div>
-        <div class="card highlight" style="background:#7c3aed;">
-          <div class="label">БОҚИМОНДАИ ҚАРЗИ SALDO</div>
-          <div class="val" id="sl-total-rem">0 TJS</div>
+        <div class="l-card l-paid">
+          <div>
+            <span class="l-badge">🟢 ПАРДОХТ КАРДАНД / ГИРИФТАМ</span>
+            <div class="l-big-val" id="ld-total-paid">0.0 TJS</div>
+            <small id="ld-total-given-lbl">Аз ҳамагӣ 0.0 TJS қарз</small>
+          </div>
+          <div class="l-icon">✅</div>
         </div>
       </div>
 
+      <!-- Ҷустуҷӯ ва Филтрҳои Дафтар & Saldo -->
       <div class="section">
         <div class="filters-box" style="margin-bottom:14px;">
-          <input type="text" id="sl-search" placeholder="🔍 Ҷустуҷӯи ном ё рақами телефон..." oninput="renderPremiumApp('saldo')" style="flex:1; min-width:200px;" />
-          <select id="sl-filter" onchange="renderPremiumApp('saldo')">
+          <input type="text" id="ld-search" placeholder="🔍 Ҷустуҷӯ бо ном ё рақами телефон..." oninput="renderLedger()" style="flex:1; min-width:210px;" />
+          <select id="ld-type-filter" onchange="renderLedger()">
+            <option value="all">Ҳамааш (Дафтар + Saldo)</option>
+            <option value="Дафтар">📗 Танҳо Дафтар</option>
+            <option value="Saldo">🟣 Танҳо Saldo</option>
+          </select>
+          <select id="ld-status-filter" onchange="renderLedger()">
             <option value="all">Ҳамаи одамҳо</option>
-            <option value="debt">🔴 Қарздорон (Боқимонда > 0)</option>
-            <option value="paid">🟢 Қарзашро пурра дод (0)</option>
+            <option value="debt">🔴 Танҳо қарздорон</option>
+            <option value="paid">🟢 Қарзашро дод (0)</option>
           </select>
         </div>
-        <div id="saldo-cards-grid" class="clients-grid"></div>
+
+        <!-- Рӯйхати муштариён мисли приложенияи телефонӣ -->
+        <div id="ledger-list" class="ledger-rows"></div>
       </div>
     </div>
   </div>
@@ -352,11 +312,16 @@
     </div>
   </div>
 
-  <!-- Равзанаи Иловаи Муштарии Нав ба Дафтар / Saldo -->
+  <!-- Равзанаи Иловаи Одами Нав ба Дафтар & Saldo -->
   <div id="new-client-modal" class="modal hidden">
     <div class="modal-content">
-      <h3 id="nc-title">➕ Иловаи одам</h3>
+      <h3>➕ Иловаи одами нав ба Дафтар & Saldo</h3>
       <div class="form-grid">
+        <label style="font-size:0.8rem; color:var(--muted);">Кадом система?</label>
+        <select id="nc-system">
+          <option value="Дафтар">📗 Дафтар</option>
+          <option value="Saldo">🟣 Saldo</option>
+        </select>
         <input type="text" id="nc-name" placeholder="Номи одам (масалан: Аҳмад)" />
         <input type="tel" id="nc-phone" placeholder="Рақами телефон (масалан: 900112233)" />
         <input type="text" id="nc-note" placeholder="Кадом молро гирифт? (масалан: 10 кепкаи RUS)" />
@@ -371,30 +336,51 @@
     </div>
   </div>
 
-  <!-- Равзанаи Амалиётҳои Одам (Мисли чати Дафтар ва Saldo) -->
+  <!-- Равзанаи Чати Молии Одам (Мисли асли Дафтар ва Saldo) -->
   <div id="tx-modal" class="modal hidden">
     <div class="modal-content" style="max-width: 580px; max-height: 92vh; overflow-y: auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 id="tx-client-name" style="margin:0;">Муштарӣ</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <div>
+          <h3 id="tx-client-name" style="margin:0;">Муштарӣ</h3>
+          <div id="tx-client-info" style="font-size:0.82rem; color:var(--muted); margin-top:3px;"></div>
+        </div>
         <button class="btn-danger" onclick="closeTxModal()">✕</button>
       </div>
-      <p id="tx-client-info" style="font-size:0.85rem; color:var(--muted); margin:6px 0 12px;"></p>
 
-      <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:8px; margin-bottom:10px;">
+      <!-- Хулосаи ҳисоби ҳамин одам -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:12px 0; text-align:center;">
+        <div class="card" style="padding:8px;">
+          <div class="label">Ӯ гирифт (+)</div>
+          <div class="red" id="tx-stat-given">0 TJS</div>
+        </div>
+        <div class="card" style="padding:8px;">
+          <div class="label">Ӯ дод (−)</div>
+          <div class="green" id="tx-stat-paid">0 TJS</div>
+        </div>
+        <div class="card" style="padding:8px;">
+          <div class="label">Боқимонда</div>
+          <div id="tx-stat-rem" style="font-weight:800;">0 TJS</div>
+        </div>
+      </div>
+
+      <!-- Тугмаҳои аслии Ӯ гирифт / Ман гирифтам -->
+      <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:8px; margin-bottom:8px;">
         <input type="number" id="tx-amount" placeholder="Маблағ (TJS)..." />
         <input type="text" id="tx-note" placeholder="Эзоҳ (масалан: 5 кепка ё нақд дод)..." />
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button class="btn-danger" style="flex:1; padding:11px; font-size:0.9rem;" onclick="addTransaction('give')">🔴 Ӯ гирифт / Қарз (+)</button>
-        <button class="btn-primary" style="flex:1; padding:11px; font-size:0.9rem;" onclick="addTransaction('pay')">🟢 Ман гирифтам / Дод (−)</button>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn-danger" style="flex:1; padding:11px; font-size:0.9rem;" onclick="addTransaction('give')">🔴 Ӯ гирифт (+)</button>
+        <button class="btn-primary" style="flex:1; padding:11px; font-size:0.9rem;" onclick="addTransaction('pay')">🟢 Ӯ дод / Пардохт (−)</button>
       </div>
 
+      <!-- Занг, WhatsApp ва Чоп -->
       <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button id="btn-wa-remind" class="btn-secondary" style="flex:1;" onclick="sendWhatsAppReminder()">💬 Фиристодани ҳисоб ба WhatsApp</button>
-        <button class="btn-secondary" onclick="window.print()">🖨️ Чоп (Чек)</button>
+        <a id="btn-call-client" href="#" class="btn-secondary" style="text-decoration:none; text-align:center; padding:8px 12px; border-radius:8px;">📞 Занг</a>
+        <button class="btn-secondary" style="flex:1;" onclick="sendWhatsAppReminder()">💬 Фиристодан ба WhatsApp</button>
+        <button class="btn-secondary" onclick="window.print()">🖨️ Чек</button>
       </div>
 
-      <h4 style="margin:0 0 8px; font-size:0.92rem;">📜 Таърихи пурраи амалиётҳо:</h4>
+      <h4 style="margin:0 0 8px; font-size:0.9rem; color:var(--muted);">📜 Таърихи амалиётҳо:</h4>
       <div id="tx-history-list" class="tx-list"></div>
     </div>
   </div>
@@ -424,7 +410,7 @@
       <ol class="steps">
         <li>Ба <a href="https://google.com" target="_blank">google.com</a> даромада, проект созед.</li>
         <li>Дар <b>Authentication → Sign-in method</b> тугмаҳои <b>Google</b> ва <b>Email/Password</b>-ро фаъол кунед.</li>
-        <li>Дар <b>Firestore Database</b> базаро созед ва дар бахши <b>Rules</b> нависед: <code>allow read, write: if request.auth != null && request.auth.uid == userId;</code> (то ҳеҷ хакер ба базаи шумо даромада натавонад).</li>
+        <li>Дар <b>Firestore Database</b> базаро созед ва дар бахши <b>Rules</b> нависед: <code>allow read, write: if request.auth != null && request.auth.uid == userId;</code></li>
         <li>Ба <b>Project Settings → Your apps → Web</b> даромада, рамзҳои поёнро гузоред:</li>
       </ol>
       <div class="form-grid">
@@ -471,7 +457,7 @@
       localStorage.setItem('tj_app_pin', p);
       sessionStorage.setItem('tj_unlocked', 'true');
       closeSecurityModal();
-      alert("🛡️ Қулфи PIN-код фаъол шуд! Акнун бе ин код касе ба сайт даромада наметавонад.");
+      alert("🛡️ Қулфи PIN-код фаъол шуд! Бе ин код касе ба сайт даромада наметавонад.");
     }
 
     function removePin() {
@@ -487,7 +473,6 @@
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
     let currentView = 'trade';
-    let modalAppType = 'daftar';
     let activeClientId = null;
 
     const daySelect = document.getElementById('f-day');
@@ -503,19 +488,17 @@
       }
     ];
 
-    let daftarClients = JSON.parse(localStorage.getItem('tj_prem_daftar')) || [
+    // Базаи воҳид барои Дафтар & Saldo
+    let ledgerClients = JSON.parse(localStorage.getItem('tj_unified_ledger')) || [
       {
-        id: 101, name: "Фирдавс", phone: "900001122", note: "Кепкаи RUS (5 дона)", dueDate: "2027-01-10",
+        id: 101, system: "Дафтар", name: "Фирдавс", phone: "900001122", note: "Кепкаи RUS (5 дона)", dueDate: "2027-01-10",
         history: [
           { id: 1, date: "2026-12-27 14:20", type: "give", amount: 275, note: "5 дона кепка гирифт" },
           { id: 2, date: "2026-12-28 11:05", type: "pay", amount: 100, note: "Қисмашро пардохт кард" }
         ]
-      }
-    ];
-
-    let saldoClients = JSON.parse(localStorage.getItem('tj_prem_saldo')) || [
+      },
       {
-        id: 201, name: "Комрон", phone: "918005544", note: "Сумка ва Шапка", dueDate: "2027-01-15",
+        id: 201, system: "Saldo", name: "Комрон", phone: "918005544", note: "Сумка ва Шапка", dueDate: "2027-01-15",
         history: [
           { id: 1, date: "2026-12-26 16:40", type: "give", amount: 450, note: "Бори нав гирифт" },
           { id: 2, date: "2026-12-28 09:30", type: "pay", amount: 200, note: "Ба карта партофт" }
@@ -526,42 +509,41 @@
     window.cloudSaveHook = null;
     window.isCloudConnected = false;
 
-    function switchView(view) {
+    function switchView(view, filterSys) {
       currentView = view;
       document.getElementById('view-trade').classList.toggle('hidden', view !== 'trade');
-      document.getElementById('view-daftar').classList.toggle('hidden', view !== 'daftar');
-      document.getElementById('view-saldo').classList.toggle('hidden', view !== 'saldo');
+      document.getElementById('view-ledger').classList.toggle('hidden', view !== 'ledger');
 
       document.getElementById('nav-trade').className = 'app-pill' + (view === 'trade' ? ' active' : '');
-      document.getElementById('nav-daftar').className = 'app-pill' + (view === 'daftar' ? ' active active-daftar' : '');
-      document.getElementById('nav-saldo').className = 'app-pill' + (view === 'saldo' ? ' active active-saldo' : '');
+      document.getElementById('nav-ledger').className = 'app-pill' + (view === 'ledger' ? ' active active-ledger' : '');
 
-      if (view === 'trade') render();
-      if (view === 'daftar') renderPremiumApp('daftar');
-      if (view === 'saldo') renderPremiumApp('saldo');
+      if (view === 'trade') {
+        render();
+      } else {
+        if (filterSys) document.getElementById('ld-type-filter').value = filterSys;
+        renderLedger();
+      }
     }
 
     function saveData() {
       localStorage.setItem('tj_pro_records', JSON.stringify(records));
-      localStorage.setItem('tj_prem_daftar', JSON.stringify(daftarClients));
-      localStorage.setItem('tj_prem_saldo', JSON.stringify(saldoClients));
+      localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients));
       if (typeof window.cloudSaveHook === 'function') {
-        window.cloudSaveHook(records, daftarClients, saldoClients);
+        window.cloudSaveHook(records, ledgerClients);
       }
     }
 
     async function manualSave() {
       localStorage.setItem('tj_pro_records', JSON.stringify(records));
-      localStorage.setItem('tj_prem_daftar', JSON.stringify(daftarClients));
-      localStorage.setItem('tj_prem_saldo', JSON.stringify(saldoClients));
+      localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients));
       const statusEl = document.getElementById('sync-status');
 
       if (window.isCloudConnected && typeof window.cloudSaveHook === 'function') {
         statusEl.textContent = "⏳ Дар ҳоли сабт ба аккаунт...";
         try {
-          await window.cloudSaveHook(records, daftarClients, saldoClients);
-          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Ҳисоби тиҷорат + Дафтар + Saldo)";
-          alert("✅ Ҳамаи маълумот (Ҳисоби тиҷорат, Дафтар ва Saldo) ба аккаунти шумо сабт шуд!");
+          await window.cloudSaveHook(records, ledgerClients);
+          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Ҳисоби тиҷорат + Дафтар & Saldo)";
+          alert("✅ Ҳамаи маълумот ба аккаунти шумо сабт шуд!");
         } catch (e) {
           statusEl.textContent = "❌ Хатогӣ ҳангоми сабт!";
           alert("Хатогӣ: " + e.message);
@@ -574,6 +556,7 @@
 
     function toggleTheme() { document.body.classList.toggle('dark'); }
 
+    // --- Ҳисоби Тиҷорат ---
     function addRow() {
       const now = new Date();
       records.unshift({
@@ -683,8 +666,8 @@
         saldo += (r.saldo || 0); sber += (r.sber || 0); daftar += (r.daftar || 0); debt += (r.debt || 0);
       });
 
-      const daftarRem = daftarClients.reduce((sum, c) => sum + getClientStats(c).rem, 0);
-      const saldoRem = saldoClients.reduce((sum, c) => sum + getClientStats(c).rem, 0);
+      const daftarRem = ledgerClients.filter(c => c.system === 'Дафтар').reduce((s, c) => s + getClientStats(c).rem, 0);
+      const saldoRem = ledgerClients.filter(c => c.system === 'Saldo').reduce((s, c) => s + getClientStats(c).rem, 0);
 
       const net = profit - exp;
 
@@ -745,10 +728,10 @@
       calculateSummary();
     }
 
-    // --- Дафтар ва Saldo (Приложенияи Аслӣ) ---
-    function openNewClientModal(type) {
-      modalAppType = type;
-      document.getElementById('nc-title').textContent = type === 'daftar' ? '📗 Иловаи одам ба Дафтар' : '🟣 Иловаи одам ба Saldo';
+    // --- Дафтар & Saldo (Барномаи Воҳид) ---
+    function openNewClientModal() {
+      const currentSys = document.getElementById('ld-type-filter').value;
+      document.getElementById('nc-system').value = (currentSys === 'Saldo') ? 'Saldo' : 'Дафтар';
       document.getElementById('nc-name').value = '';
       document.getElementById('nc-phone').value = '';
       document.getElementById('nc-note').value = '';
@@ -760,6 +743,7 @@
     function closeNewClientModal() { document.getElementById('new-client-modal').classList.add('hidden'); }
 
     function saveNewClient() {
+      const system = document.getElementById('nc-system').value;
       const name = document.getElementById('nc-name').value.trim();
       const phone = document.getElementById('nc-phone').value.trim();
       const note = document.getElementById('nc-note').value.trim();
@@ -769,30 +753,40 @@
       if (!name) return alert("Лутфан номи одамро ворид кунед!");
       const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
 
-      const newClient = {
-        id: Date.now(), name, phone, note, dueDate,
+      ledgerClients.unshift({
+        id: Date.now(), system, name, phone, note, dueDate,
         history: amount > 0 ? [{ id: Date.now() + 1, date: nowStr, type: 'give', amount, note: note || 'Қарзи аввал' }] : []
-      };
-
-      if (modalAppType === 'daftar') daftarClients.unshift(newClient);
-      else saldoClients.unshift(newClient);
+      });
 
       saveData();
       closeNewClientModal();
-      renderPremiumApp(modalAppType);
+      renderLedger();
       calculateSummary();
     }
 
-    function openTxModal(type, id) {
-      modalAppType = type;
+    function openTxModal(id) {
       activeClientId = id;
-      const list = type === 'daftar' ? daftarClients : saldoClients;
-      const c = list.find(x => x.id === id);
+      const c = ledgerClients.find(x => x.id === id);
       if (!c) return;
 
-      const stats = getClientStats(c);
-      document.getElementById('tx-client-name').textContent = (type === 'daftar' ? '📗 ' : '🟣 ') + c.name;
-      document.getElementById('tx-client-info').textContent = `📞 ${c.phone || 'Бе телефон'} | Боқимондаи қарз: ${stats.rem.toFixed(1)} TJS`;
+      const st = getClientStats(c);
+      document.getElementById('tx-client-name').textContent = (c.system === 'Дафтар' ? '📗 ' : '🟣 ') + c.name + ` (${c.system})`;
+      document.getElementById('tx-client-info').textContent = `📞 ${c.phone || 'Бе телефон'} ${c.dueDate ? '• 📅 Мӯҳлат: ' + c.dueDate : ''}`;
+
+      document.getElementById('tx-stat-given').textContent = st.given.toFixed(1) + ' TJS';
+      document.getElementById('tx-stat-paid').textContent = st.paid.toFixed(1) + ' TJS';
+      const remEl = document.getElementById('tx-stat-rem');
+      remEl.textContent = st.rem.toFixed(1) + ' TJS';
+      remEl.className = st.rem > 0 ? 'red' : 'green';
+
+      const callBtn = document.getElementById('btn-call-client');
+      if (c.phone) {
+        callBtn.href = `tel:${c.phone}`;
+        callBtn.classList.remove('hidden');
+      } else {
+        callBtn.classList.add('hidden');
+      }
+
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
 
@@ -807,8 +801,7 @@
       const note = document.getElementById('tx-note').value.trim();
       if (amount <= 0) return alert("Маблағро дуруст ворид кунед!");
 
-      const list = modalAppType === 'daftar' ? daftarClients : saldoClients;
-      const c = list.find(x => x.id === activeClientId);
+      const c = ledgerClients.find(x => x.id === activeClientId);
       if (!c) return;
 
       const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
@@ -818,19 +811,18 @@
       });
 
       saveData();
-      openTxModal(modalAppType, activeClientId);
-      renderPremiumApp(modalAppType);
+      openTxModal(activeClientId);
+      renderLedger();
       calculateSummary();
     }
 
     function sendWhatsAppReminder() {
-      const list = modalAppType === 'daftar' ? daftarClients : saldoClients;
-      const c = list.find(x => x.id === activeClientId);
+      const c = ledgerClients.find(x => x.id === activeClientId);
       if (!c) return;
       const st = getClientStats(c);
       const phone = (c.phone || '').replace(/[^0-9]/g, '');
       const fullPhone = phone.startsWith('992') ? phone : '992' + phone;
-      const msg = `Ассалому алайкум ${c.name}! Ҳисоби шумо дар ${modalAppType === 'daftar' ? 'Дафтар' : 'Saldo'}:\n• Ҳамагӣ гирифтед: ${st.given} TJS\n• Пардохт кардед: ${st.paid} TJS\n• Боқимондаи қарз: ${st.rem} TJS.`;
+      const msg = `Ассалому алайкум ${c.name}! Ҳисоби шумо дар ${c.system}:\n• Ҳамагӣ гирифтед: ${st.given} TJS\n• Пардохт кардед: ${st.paid} TJS\n• Боқимондаи қарз: ${st.rem} TJS.`;
       window.open(`https://wa.me{fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -853,27 +845,26 @@
       `).join('');
     }
 
-    function deleteClient(type, id) {
+    function deleteClient(id) {
       if (!confirm("Оё ин одам ва тамоми таърихи қарзашро нест мекунед?")) return;
-      if (type === 'daftar') daftarClients = daftarClients.filter(x => x.id !== id);
-      else saldoClients = saldoClients.filter(x => x.id !== id);
+      ledgerClients = ledgerClients.filter(x => x.id !== id);
       saveData();
-      renderPremiumApp(type);
+      renderLedger();
       calculateSummary();
     }
 
-    function renderPremiumApp(type) {
-      const prefix = type === 'daftar' ? 'df' : 'sl';
-      const list = type === 'daftar' ? daftarClients : saldoClients;
-      const q = document.getElementById(prefix + '-search').value.toLowerCase();
-      const flt = document.getElementById(prefix + '-filter').value;
+    function renderLedger() {
+      const q = document.getElementById('ld-search').value.toLowerCase();
+      const sysFlt = document.getElementById('ld-type-filter').value;
+      const stFlt = document.getElementById('ld-status-filter').value;
 
-      let totGiven = 0, totPaid = 0, totRem = 0;
+      let totGiven = 0, totPaid = 0, totRem = 0, debtors = 0;
 
-      const filtered = list.filter(c => {
+      const filtered = ledgerClients.filter(c => {
+        if (sysFlt !== 'all' && c.system !== sysFlt) return false;
         const st = getClientStats(c);
-        if (flt === 'debt' && st.rem <= 0) return false;
-        if (flt === 'paid' && st.rem > 0) return false;
+        if (stFlt === 'debt' && st.rem <= 0) return false;
+        if (stFlt === 'paid' && st.rem > 0) return false;
         if (q) {
           const text = `${c.name} ${c.phone} ${c.note}`.toLowerCase();
           if (!text.includes(q)) return false;
@@ -881,45 +872,48 @@
         totGiven += st.given;
         totPaid += st.paid;
         totRem += st.rem;
+        if (st.rem > 0) debtors++;
         return true;
       });
 
-      document.getElementById(prefix + '-total-clients').textContent = filtered.length;
-      document.getElementById(prefix + '-total-given').textContent = totGiven.toFixed(1) + ' TJS';
-      document.getElementById(prefix + '-total-paid').textContent = totPaid.toFixed(1) + ' TJS';
-      document.getElementById(prefix + '-total-rem').textContent = totRem.toFixed(1) + ' TJS';
+      document.getElementById('ld-total-rem').textContent = totRem.toFixed(1) + ' TJS';
+      document.getElementById('ld-debtors-count').textContent = `${debtors} нафар қарздор (аз ${filtered.length} одам)`;
+      document.getElementById('ld-total-paid').textContent = totPaid.toFixed(1) + ' TJS';
+      document.getElementById('ld-total-given-lbl').textContent = `Аз ҳамагӣ ${totGiven.toFixed(1)} TJS қарз`;
 
-      const grid = document.getElementById(type + '-cards-grid');
+      const container = document.getElementById('ledger-list');
       if (filtered.length === 0) {
-        grid.innerHTML = '<p style="color:var(--muted);">Одам ёфт нашуд. Тугмаи "+ Иловаи одам"-ро пахш кунед.</p>';
+        container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Рӯйхат холӣ аст. Тугмаи "+ Иловаи одам"-ро пахш кунед.</p>';
         return;
       }
 
-      grid.innerHTML = filtered.map(c => {
+      container.innerHTML = filtered.map(c => {
         const st = getClientStats(c);
-        const firstLetter = (c.name || '?')[0].toUpperCase();
+        const letter = (c.name || '?')[0].toUpperCase();
+        const lastDate = (c.history && c.history[0]) ? c.history[0].date : '';
+        const isDaftar = c.system === 'Дафтар';
+
         return `
-          <div class="client-card ${type === 'daftar' ? 'border-daftar' : 'border-saldo'}">
-            <div class="cc-top" onclick="openTxModal('${type}', ${c.id})" style="cursor:pointer;">
-              <div style="display:flex; gap:10px; align-items:center;">
-                <div class="avatar ${type === 'daftar' ? 'av-daftar' : 'av-saldo'}">${firstLetter}</div>
-                <div>
-                  <div class="cc-name">${c.name}</div>
-                  <div class="cc-phone">📞 ${c.phone || 'Бе рақам'} ${c.dueDate ? '• 📅 ' + c.dueDate : ''}</div>
+          <div class="ledger-item" onclick="openTxModal(${c.id})">
+            <div class="li-left">
+              <div class="avatar ${isDaftar ? 'av-daftar' : 'av-saldo'}">${letter}</div>
+              <div>
+                <div class="li-name">
+                  ${c.name}
+                  <span class="sys-tag ${isDaftar ? 'tag-daftar' : 'tag-saldo'}">${c.system}</span>
+                </div>
+                <div class="li-sub">
+                  ${c.phone ? '📞 ' + c.phone : 'Бе рақам'} • 📦 ${c.note || 'Бе эзоҳ'} ${lastDate ? '• 🕒 ' + lastDate : ''}
                 </div>
               </div>
-              <button class="btn-danger" onclick="event.stopPropagation(); deleteClient('${type}', ${c.id})" title="Нест кардан">✕</button>
             </div>
-            <div class="cc-note">📦 ${c.note || 'Бе эзоҳ'}</div>
-            <div class="cc-stats" onclick="openTxModal('${type}', ${c.id})" style="cursor:pointer;">
-              <div><small>Гирифт (+):</small><span class="red">${st.given.toFixed(1)}</span></div>
-              <div><small>Дод (−):</small><span class="green">${st.paid.toFixed(1)}</span></div>
-              <div><small>Боқимонда:</small><strong class="${st.rem > 0 ? 'red' : 'green'}">${st.rem.toFixed(1)} TJS</strong></div>
+            <div class="li-right">
+              <div class="li-amount ${st.rem > 0 ? 'red' : 'green'}">
+                ${st.rem.toFixed(1)} TJS
+              </div>
+              <small style="color:var(--muted);">${st.rem > 0 ? 'Ба ман медиҳад' : 'Ҳисоб баробар'}</small>
             </div>
-            <div class="cc-actions">
-              <button class="btn-primary" style="flex:1;" onclick="openTxModal('${type}', ${c.id})">💳 Кушодан / Пардохт / Таърих</button>
-              ${c.phone ? `<a href="tel:${c.phone}" class="btn-secondary" style="text-decoration:none; padding:8px 10px; border-radius:8px;">📞</a>` : ''}
-            </div>
+            <button class="btn-danger" onclick="event.stopPropagation(); deleteClient(${c.id})" title="Нест кардан">✕</button>
           </div>
         `;
       }).join('');
@@ -937,12 +931,11 @@
           csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n`;
         });
       } else {
-        const list = currentView === 'daftar' ? daftarClients : saldoClients;
-        filename = currentView === 'daftar' ? 'daftar-qarzho.csv' : 'saldo-qarzho.csv';
-        csv += 'Ном,Телефон,Мол / Эзоҳ,Мӯҳлат,Қарз гирифт,Пардохт кард,Боқимонда\n';
-        list.forEach(c => {
+        filename = 'daftar-va-saldo-qarzho.csv';
+        csv += 'Система,Ном,Телефон,Мол / Эзоҳ,Мӯҳлат,Қарз гирифт,Пардохт кард,Боқимонда\n';
+        ledgerClients.forEach(c => {
           const st = getClientStats(c);
-          csv += `"${c.name}","${c.phone}","${c.note}","${c.dueDate||''}",${st.given},${st.paid},${st.rem}\n`;
+          csv += `"${c.system}","${c.name}","${c.phone}","${c.note}","${c.dueDate||''}",${st.given},${st.paid},${st.rem}\n`;
         });
       }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1010,20 +1003,19 @@
             document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
             document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳамаи маълумот дар ҳамаи телефонҳо сабт мешавад";
 
-            window.cloudSaveHook = async (data, dList, sList) => {
+            window.cloudSaveHook = async (data, lList) => {
               await setDoc(doc(db, "users", user.uid), {
-                records: data, premDaftar: dList, premSaldo: sList
+                records: data, unifiedLedger: lList
               }, { merge: true });
             };
 
             onSnapshot(doc(db, "users", user.uid), (snap) => {
               if (snap.exists()) {
                 if (snap.data().records) { records = snap.data().records; localStorage.setItem('tj_pro_records', JSON.stringify(records)); }
-                if (snap.data().premDaftar) { daftarClients = snap.data().premDaftar; localStorage.setItem('tj_prem_daftar', JSON.stringify(daftarClients)); }
-                if (snap.data().premSaldo) { saldoClients = snap.data().premSaldo; localStorage.setItem('tj_prem_saldo', JSON.stringify(saldoClients)); }
+                if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
                 switchView(currentView);
               } else {
-                window.cloudSaveHook(records, daftarClients, saldoClients);
+                window.cloudSaveHook(records, ledgerClients);
               }
             });
           } else {
@@ -1047,4 +1039,18 @@
       const email = document.getElementById('auth-email').value.trim();
       const pass = document.getElementById('auth-pass').value.trim();
       if (!email || !pass) return alert("Почта ва паролро ворид кунед!");
-      try { await signInWithEmailAndPassword(auth, email, pass); closeEmailModal();
+      try { await signInWithEmailAndPassword(auth, email, pass); closeEmailModal(); } catch (e) { alert("Хатогӣ: " + e.message); }
+    };
+
+    window.emailRegister = async function() {
+      if (!auth) { alert("Аввал тугмаи '⚙️ Cloud'-ро пахш кунед!"); closeEmailModal(); openFirebaseModal(); return; }
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value.trim();
+      if (!email || pass.length < 6) return alert("Почта ва пароли на кам аз 6 аломатро ворид кунед!");
+      try { await createUserWithEmailAndPassword(auth, email, pass); closeEmailModal(); alert("✅ Аккаунти шумо сохта шуд!"); } catch (e) { alert("Хатогӣ: " + e.message); }
+    };
+
+    window.accountLogout = async function() { if (auth) await signOut(auth); };
+  </script>
+</body>
+</html>
