@@ -173,7 +173,7 @@ input, select {
   font-size: 0.86rem;
 }
 
-/* 1. Карта ДС — Кабуди сард (Сурати 1) */
+/* 1. Карта ДС — Кабуди сард */
 .card-dc { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
 .card-dc span, .card-dc strong, .col-dc { color: #0284c7; }
 body.dark .card-dc span, body.dark .card-dc strong, body.dark .col-dc { color: #38bdf8; }
@@ -187,28 +187,28 @@ body.dark .card-alif span, body.dark .card-alif strong, body.dark .col-alif { co
 .cell-alif input { border-color: rgba(16, 185, 129, 0.6); color: #059669; font-weight: 700; }
 body.dark .cell-alif input { color: #10b981; }
 
-/* 3. Saldo — Бунафш (Сурати 3) */
+/* 3. Saldo — Бунафш */
 .card-saldo { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
 .card-saldo span, .card-saldo strong, .col-saldo { color: #7c3aed; }
 body.dark .card-saldo span, body.dark .card-saldo strong, body.dark .col-saldo { color: #a78bfa; }
 .cell-saldo input { border-color: rgba(139, 92, 246, 0.6); color: #7c3aed; font-weight: 700; }
 body.dark .cell-saldo input { color: #a78bfa; }
 
-/* 4. Сбербанк / Перевод — Кабуди тира (Сурати 4) */
+/* 4. Сбербанк / Перевод — Кабуди тира */
 .card-sber { border-color: rgba(37, 99, 235, 0.6); background: rgba(37, 99, 235, 0.1); }
 .card-sber span, .card-sber strong, .col-sber { color: #1d4ed8; }
 body.dark .card-sber span, body.dark .card-sber strong, body.dark .col-sber { color: #60a5fa; }
 .cell-sber input { border-color: rgba(37, 99, 235, 0.6); color: #1d4ed8; font-weight: 700; }
 body.dark .cell-sber input { color: #60a5fa; }
 
-/* 5. Дафтар — Сабзи тоза (Сурати 5) */
+/* 5. Дафтар — Сабзи тоза */
 .card-daftar { border-color: rgba(22, 163, 74, 0.6); background: rgba(22, 163, 74, 0.1); }
 .card-daftar span, .card-daftar strong, .col-daftar { color: #15803d; }
 body.dark .card-daftar span, body.dark .card-daftar strong, body.dark .col-daftar { color: #4ade80; }
 .cell-daftar input { border-color: rgba(22, 163, 74, 0.6); color: #15803d; font-weight: 700; }
 body.dark .cell-daftar input { color: #4ade80; }
 
-/* 6. Қарзҳо — Сурхи равшан (Сурати 2) */
+/* 6. Қарзҳо — Сурхи равшан */
 .card-debt { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
 .card-debt span, .card-debt strong, .col-debt { color: #dc2626; }
 body.dark .card-debt span, body.dark .card-debt strong, body.dark .col-debt { color: #f87171; }
