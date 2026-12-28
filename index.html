@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ҳисоби Тиҷорат Pro — Google & iCloud Sync</title>
+  <title>Ҳисоби Тиҷорат, Дафтар ва Saldo Pro</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body class="dark">
@@ -16,7 +16,6 @@
       </div>
       <div class="actions">
         <button id="btn-manual-save" class="btn-primary" onclick="manualSave()">💾 Сахранит</button>
-        <button class="btn-info" onclick="openDaftarModal('all')">📗 Дафтар / Saldo</button>
         <div id="user-info" class="user-badge hidden">
           <span id="user-name"></span>
           <button class="btn-danger" onclick="accountLogout()">Баромадан</button>
@@ -25,231 +24,302 @@
         <button id="btn-google-login" class="btn-google" onclick="googleLogin()">🔵 Google</button>
         <button class="btn-secondary" onclick="openFirebaseModal()">⚙️ Танзимоти Cloud</button>
         <button class="btn-secondary" onclick="toggleTheme()">🌓 Рӯз / Шаб</button>
-        <button class="btn-info" onclick="exportCSV()">📥 Excel</button>
+        <button class="btn-info" onclick="exportCurrentTabCSV()">📥 Excel</button>
       </div>
     </header>
 
-    <!-- Филтрҳо: Сол, Моҳ, Рӯз, Мағоза, Намуди мол -->
-    <div class="section filters-box">
-      <div class="filter-group">
-        <label>Сол:</label>
-        <select id="f-year" onchange="render()">
-          <option value="">Ҳамаи солҳо</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
-          <option value="2027">2027</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Моҳ:</label>
-        <select id="f-month" onchange="render()">
-          <option value="">Ҳамаи моҳҳо</option>
-          <option value="Январ">Январ</option>
-          <option value="Феврал">Феврал</option>
-          <option value="Март">Март</option>
-          <option value="Апрел">Апрел</option>
-          <option value="Май">Май</option>
-          <option value="Июн">Июн</option>
-          <option value="Июл">Июл</option>
-          <option value="Август">Август</option>
-          <option value="Сентябр">Сентябр</option>
-          <option value="Октябр">Октябр</option>
-          <option value="Ноябр">Ноябр</option>
-          <option value="Декабр">Декабр</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Рӯз:</label>
-        <select id="f-day" onchange="render()"></select>
-      </div>
-      <div class="filter-group">
-        <label>Мағоза:</label>
-        <input type="text" id="f-shop" placeholder="Номи мағоза..." oninput="render()" />
-      </div>
-      <div class="filter-group">
-        <label>Категория:</label>
-        <select id="f-cat" onchange="render()">
-          <option value="">Ҳамаи намудҳо</option>
-          <option value="Кепка">Кепка</option>
-          <option value="Шапка">Шапка</option>
-          <option value="Сумка">Сумка</option>
-          <option value="Папка">Папка</option>
-          <option value="Дигар">Дигар</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Ҷустуҷӯ:</label>
-        <input type="text" id="f-search" placeholder="Ном, ранг, доставчик..." oninput="render()" />
-      </div>
-      <button class="btn-secondary" onclick="resetFilters()">🔄 Тоза кардан</button>
+    <!-- Менюи гузариш байни 3 барномаи алоҳида -->
+    <div class="tabs-bar">
+      <button id="tab-btn-trade" class="tab-btn active-trade" onclick="switchTab('trade')">📊 Ҳисоби Тиҷорат (Молҳо)</button>
+      <button id="tab-btn-daftar" class="tab-btn" onclick="switchTab('daftar')">📗 Дафтар (Қарзҳо)</button>
+      <button id="tab-btn-saldo" class="tab-btn" onclick="switchTab('saldo')">🟣 Saldo (Қарзҳо)</button>
     </div>
 
-    <!-- Ҷадвали Асосии Молҳо (ДАР БОЛО) -->
-    <div class="section">
-      <div class="section-header">
-        <h2>📦 Ҷадвали молҳо, фурӯш ва анбор</h2>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
-          <button class="btn-primary" onclick="addRow()">+ Иловаи сатри нав</button>
+    <!-- ========================================================= -->
+    <!-- БАХШИ 1: ҲИСОБИ ТИҶОРАТ (МОЛҲО ВА ФУРӮШ)                  -->
+    <!-- ========================================================= -->
+    <div id="view-trade">
+      <div class="section filters-box">
+        <div class="filter-group">
+          <label>Сол:</label>
+          <select id="f-year" onchange="render()">
+            <option value="">Ҳамаи солҳо</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Моҳ:</label>
+          <select id="f-month" onchange="render()">
+            <option value="">Ҳамаи моҳҳо</option>
+            <option value="Январ">Январ</option>
+            <option value="Феврал">Феврал</option>
+            <option value="Март">Март</option>
+            <option value="Апрел">Апрел</option>
+            <option value="Май">Май</option>
+            <option value="Июн">Июн</option>
+            <option value="Июл">Июл</option>
+            <option value="Август">Август</option>
+            <option value="Сентябр">Сентябр</option>
+            <option value="Октябр">Октябр</option>
+            <option value="Ноябр">Ноябр</option>
+            <option value="Декабр">Декабр</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Рӯз:</label>
+          <select id="f-day" onchange="render()"></select>
+        </div>
+        <div class="filter-group">
+          <label>Мағоза:</label>
+          <input type="text" id="f-shop" placeholder="Номи мағоза..." oninput="render()" />
+        </div>
+        <div class="filter-group">
+          <label>Категория:</label>
+          <select id="f-cat" onchange="render()">
+            <option value="">Ҳамаи намудҳо</option>
+            <option value="Кепка">Кепка</option>
+            <option value="Шапка">Шапка</option>
+            <option value="Сумка">Сумка</option>
+            <option value="Папка">Папка</option>
+            <option value="Дигар">Дигар</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Ҷустуҷӯ:</label>
+          <input type="text" id="f-search" placeholder="Ном, ранг, доставчик..." oninput="render()" />
+        </div>
+        <button class="btn-secondary" onclick="resetFilters()">🔄 Тоза кардан</button>
+      </div>
+
+      <!-- Ҷадвали Асосии Молҳо -->
+      <div class="section">
+        <div class="section-header">
+          <h2>📦 Ҷадвали молҳо, фурӯш ва анбор</h2>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
+            <button class="btn-primary" onclick="addRow()">+ Иловаи сатри нав</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Сол</th>
+                <th>Моҳ</th>
+                <th>Рӯз</th>
+                <th>Мағоза</th>
+                <th>Категория</th>
+                <th>Номи мол</th>
+                <th>Ранг (Цвет)</th>
+                <th>Штук (Омад)</th>
+                <th>Рафт</th>
+                <th>Монд</th>
+                <th>Нархи омад</th>
+                <th>Нархи фурӯш</th>
+                <th>Фоида</th>
+                <th>Хароҷот</th>
+                <th>Доставчик</th>
+                <th>Наличӣ</th>
+                <th class="col-dc">Карта ДС</th>
+                <th class="col-alif">Карта Алиф</th>
+                <th class="col-saldo">Saldo</th>
+                <th class="col-sber">Сбербанк</th>
+                <th class="col-daftar">Дафтар</th>
+                <th class="col-debt">Қарзҳо</th>
+                <th>Фоидаи соф</th>
+                <th>Амал</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Сол</th>
-              <th>Моҳ</th>
-              <th>Рӯз</th>
-              <th>Мағоза</th>
-              <th>Категория</th>
-              <th>Номи мол</th>
-              <th>Ранг (Цвет)</th>
-              <th>Штук (Омад)</th>
-              <th>Рафт</th>
-              <th>Монд</th>
-              <th>Нархи омад</th>
-              <th>Нархи фурӯш</th>
-              <th>Фоида</th>
-              <th>Хароҷот</th>
-              <th>Доставчик</th>
-              <th>Наличӣ</th>
-              <th class="col-dc">Карта ДС</th>
-              <th class="col-alif">Карта Алиф</th>
-              <th class="col-saldo">Saldo</th>
-              <th class="col-sber">Сбербанк</th>
-              <th class="col-daftar">Дафтар</th>
-              <th class="col-debt">Қарзҳо</th>
-              <th>Фоидаи соф</th>
-              <th>Амал</th>
-            </tr>
-          </thead>
-          <tbody id="table-body"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <!-- Карточкаҳои Ҳисоботи Умумӣ -->
-    <div class="summary-grid">
-      <div class="card">
-        <div class="label">Ҳамагӣ Штук (Омад)</div>
-        <div class="val" id="s-qty">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Чанд дона рафт (Фурӯш)</div>
-        <div class="val green" id="s-sold">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Чанд дона монд (Бақия)</div>
-        <div class="val info-text" id="s-left">0</div>
-      </div>
-      <div class="card">
-        <div class="label">Ҳамагӣ Нархи омад</div>
-        <div class="val" id="s-cost">0 TJS</div>
-      </div>
-      <div class="card">
-        <div class="label">Ҳамагӣ Нархи фурӯш</div>
-        <div class="val" id="s-sales">0 TJS</div>
-      </div>
-      <div class="card">
-        <div class="label">Фоида (Бе хароҷот)</div>
-        <div class="val green" id="s-profit">0 TJS</div>
-      </div>
-      <div class="card">
-        <div class="label">Хароҷоти умумӣ</div>
-        <div class="val red" id="s-exp">0 TJS</div>
-      </div>
-      <div class="card highlight">
-        <div class="label">ФОИДАИ СОФИ НИҲОӢ</div>
-        <div class="val" id="s-net">0 TJS</div>
-      </div>
-    </div>
-
-    <!-- Тақсимоти Пулҳо (Пахш кардан ба Saldo ва Дафтар равзанаи онҳоро мекушояд) -->
-    <div class="payment-grid">
-      <div class="pay-card">
-        <span>💵 Наличӣ:</span>
-        <strong id="p-cash">0 TJS</strong>
-      </div>
-      <div class="pay-card card-dc">
-        <span>💳 Карта ДС:</span>
-        <strong id="p-dc">0 TJS</strong>
-      </div>
-      <div class="pay-card card-alif">
-        <span>💳 Карта Алиф:</span>
-        <strong id="p-alif">0 TJS</strong>
-      </div>
-      <div class="pay-card card-saldo" style="cursor:pointer;" onclick="openDaftarModal('Saldo')" title="Барои кушодани дафтари Saldo пахш кунед">
-        <span>🟣 Saldo (Кушодан ↗):</span>
-        <strong id="p-saldo">0 TJS</strong>
-      </div>
-      <div class="pay-card card-sber">
-        <span>🔄 Сбербанк:</span>
-        <strong id="p-sber">0 TJS</strong>
-      </div>
-      <div class="pay-card card-daftar" style="cursor:pointer;" onclick="openDaftarModal('Дафтар')" title="Барои кушодани Дафтари қарзҳо пахш кунед">
-        <span>📗 Дафтар (Кушодан ↗):</span>
-        <strong id="p-daftar">0 TJS</strong>
-      </div>
-      <div class="pay-card card-debt">
-        <span>📕 Қарзҳо:</span>
-        <strong id="p-debt">0 TJS</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- Равзанаи Дафтари Қарзҳо ва Saldo -->
-  <div id="daftar-modal" class="modal hidden">
-    <div class="modal-content" style="max-width: 820px; max-height: 90vh; overflow-y: auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">📗 Дафтари Қарзҳо ва Saldo (Ҳисоби муштариён)</h3>
-        <button class="btn-danger" onclick="closeDaftarModal()">✕ Пӯшидан</button>
-      </div>
-
-      <!-- Ҳисоботи кӯтоҳи Дафтар/Saldo -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:12px;">
+      <!-- Карточкаҳои Ҳисоботи Умумӣ -->
+      <div class="summary-grid">
         <div class="card">
-          <div class="label">Ҳамагӣ Қарз дода шуд (+)</div>
-          <div class="val red" id="d-total-given">0 TJS</div>
+          <div class="label">Ҳамагӣ Штук (Омад)</div>
+          <div class="val" id="s-qty">0</div>
         </div>
         <div class="card">
-          <div class="label">Ҳамагӣ Баргардонд (-)</div>
-          <div class="val green" id="d-total-paid">0 TJS</div>
+          <div class="label">Чанд дона рафт (Фурӯш)</div>
+          <div class="val green" id="s-sold">0</div>
         </div>
         <div class="card">
-          <div class="label">Боқимондаи Қарз (Бақия)</div>
-          <div class="val info-text" id="d-total-rem">0 TJS</div>
+          <div class="label">Чанд дона монд (Бақия)</div>
+          <div class="val info-text" id="s-left">0</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Нархи омад</div>
+          <div class="val" id="s-cost">0 TJS</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Нархи фурӯш</div>
+          <div class="val" id="s-sales">0 TJS</div>
+        </div>
+        <div class="card">
+          <div class="label">Фоида (Бе хароҷот)</div>
+          <div class="val green" id="s-profit">0 TJS</div>
+        </div>
+        <div class="card">
+          <div class="label">Хароҷоти умумӣ</div>
+          <div class="val red" id="s-exp">0 TJS</div>
+        </div>
+        <div class="card highlight">
+          <div class="label">ФОИДАИ СОФИ НИҲОӢ</div>
+          <div class="val" id="s-net">0 TJS</div>
         </div>
       </div>
 
-      <!-- Илова кардани муштарии нав ба Дафтар/Saldo -->
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
-        <input type="text" id="d-search" placeholder="🔍 Ҷустуҷӯи ном ё телефон..." oninput="renderDaftar()" style="flex:1; min-width:160px;" />
-        <select id="d-filter-type" onchange="renderDaftar()">
-          <option value="">Ҳамааш (Дафтар + Saldo)</option>
-          <option value="Дафтар">📗 Танҳо Дафтар</option>
-          <option value="Saldo">🟣 Танҳо Saldo</option>
-        </select>
-        <button class="btn-primary" onclick="addDaftarRow()">+ Иловаи муштарӣ</button>
+      <!-- Тақсимоти Пулҳо -->
+      <div class="payment-grid">
+        <div class="pay-card">
+          <span>💵 Наличӣ:</span>
+          <strong id="p-cash">0 TJS</strong>
+        </div>
+        <div class="pay-card card-dc">
+          <span>💳 Карта ДС:</span>
+          <strong id="p-dc">0 TJS</strong>
+        </div>
+        <div class="pay-card card-alif">
+          <span>💳 Карта Алиф:</span>
+          <strong id="p-alif">0 TJS</strong>
+        </div>
+        <div class="pay-card card-saldo" style="cursor:pointer;" onclick="switchTab('saldo')">
+          <span>🟣 Saldo (Гузаштан ↗):</span>
+          <strong id="p-saldo">0 TJS</strong>
+        </div>
+        <div class="pay-card card-sber">
+          <span>🔄 Сбербанк:</span>
+          <strong id="p-sber">0 TJS</strong>
+        </div>
+        <div class="pay-card card-daftar" style="cursor:pointer;" onclick="switchTab('daftar')">
+          <span>📗 Дафтар (Гузаштан ↗):</span>
+          <strong id="p-daftar">0 TJS</strong>
+        </div>
+        <div class="pay-card card-debt">
+          <span>📕 Қарзҳо:</span>
+          <strong id="p-debt">0 TJS</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- БАХШИ 2: ДАФТАР (ҚАРЗҲОИ АЛОҲИДА)                        -->
+    <!-- ========================================================= -->
+    <div id="view-daftar" class="hidden">
+      <div class="summary-grid">
+        <div class="card card-daftar">
+          <div class="label">📗 Ҳамагӣ Муштариён (Дафтар)</div>
+          <div class="val" id="df-count">0</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Қарз гирифтанд (+)</div>
+          <div class="val red" id="df-given">0 TJS</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Баргардонданд (-)</div>
+          <div class="val green" id="df-paid">0 TJS</div>
+        </div>
+        <div class="card highlight" style="background:#16a34a;">
+          <div class="label">БОҚИМОНДАИ ҚАРЗИ ДАФТАР</div>
+          <div class="val" id="df-rem">0 TJS</div>
+        </div>
       </div>
 
-      <div class="table-wrap">
-        <table style="min-width: 720px;">
-          <thead>
-            <tr>
-              <th>Сана</th>
-              <th>Намуд</th>
-              <th>Номи муштарӣ</th>
-              <th>Телефон</th>
-              <th>Қарз гирифт (+)</th>
-              <th>Дод / Пардохт (-)</th>
-              <th>Боқимонда</th>
-              <th>Эзоҳ</th>
-              <th>Амал</th>
-            </tr>
-          </thead>
-          <tbody id="daftar-body"></tbody>
-        </table>
+      <div class="section" style="border-color: rgba(22, 163, 74, 0.5);">
+        <div class="section-header" style="flex-wrap:wrap; gap:10px;">
+          <h2 style="color:#4ade80;">📗 Дафтар — Рӯйхати қарзҳо ва муштариён</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" id="df-search" placeholder="🔍 Ҷустуҷӯи ном, телефон, мол..." oninput="renderDaftarPage()" />
+            <select id="df-status" onchange="renderDaftarPage()">
+              <option value="all">Ҳамаи муштариён</option>
+              <option value="debt">🔴 Танҳо қарздорон</option>
+              <option value="closed">🟢 Пардохтшуда (0)</option>
+            </select>
+            <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
+            <button class="btn-primary" style="background:#16a34a;" onclick="addDebtItem('daftar')">+ Иловаи қарз ба Дафтар</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width: 950px;">
+            <thead>
+              <tr>
+                <th>Сана</th>
+                <th>Номи муштарӣ</th>
+                <th>Рақами телефон</th>
+                <th>Мағоза / Мол</th>
+                <th>Қарз гирифт (+)</th>
+                <th>Дод / Пардохт (-)</th>
+                <th>Боқимонда</th>
+                <th>Ҳолат</th>
+                <th>Амал</th>
+              </tr>
+            </thead>
+            <tbody id="daftar-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- БАХШИ 3: SALDO (ҚАРЗҲОИ SALDO АЛОҲИДА)                    -->
+    <!-- ========================================================= -->
+    <div id="view-saldo" class="hidden">
+      <div class="summary-grid">
+        <div class="card card-saldo">
+          <div class="label">🟣 Ҳамагӣ Муштариён (Saldo)</div>
+          <div class="val" id="sl-count">0</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Қарз гирифтанд (+)</div>
+          <div class="val red" id="sl-given">0 TJS</div>
+        </div>
+        <div class="card">
+          <div class="label">Ҳамагӣ Баргардонданд (-)</div>
+          <div class="val green" id="sl-paid">0 TJS</div>
+        </div>
+        <div class="card highlight" style="background:#7c3aed;">
+          <div class="label">БОҚИМОНДАИ ҚАРЗИ SALDO</div>
+          <div class="val" id="sl-rem">0 TJS</div>
+        </div>
+      </div>
+
+      <div class="section" style="border-color: rgba(139, 92, 246, 0.5);">
+        <div class="section-header" style="flex-wrap:wrap; gap:10px;">
+          <h2 style="color:#a78bfa;">🟣 Saldo — Рӯйхати қарзҳо ва муштариён</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" id="sl-search" placeholder="🔍 Ҷустуҷӯи ном, телефон, мол..." oninput="renderSaldoPage()" />
+            <select id="sl-status" onchange="renderSaldoPage()">
+              <option value="all">Ҳамаи муштариён</option>
+              <option value="debt">🔴 Танҳо қарздорон</option>
+              <option value="closed">🟢 Пардохтшуда (0)</option>
+            </select>
+            <button class="btn-info" onclick="manualSave()">💾 Сахранит ба Cloud</button>
+            <button class="btn-primary" style="background:#7c3aed;" onclick="addDebtItem('saldo')">+ Иловаи қарз ба Saldo</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width: 950px;">
+            <thead>
+              <tr>
+                <th>Сана</th>
+                <th>Номи муштарӣ</th>
+                <th>Рақами телефон</th>
+                <th>Мағоза / Мол</th>
+                <th>Қарз гирифт (+)</th>
+                <th>Дод / Пардохт (-)</th>
+                <th>Боқимонда</th>
+                <th>Ҳолат</th>
+                <th>Амал</th>
+              </tr>
+            </thead>
+            <tbody id="saldo-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -300,6 +370,7 @@
     const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
+    let currentTab = 'trade';
 
     const daySelect = document.getElementById('f-day');
     daySelect.innerHTML = '<option value="">Ҳамаи рӯзҳо</option>' +
@@ -331,41 +402,71 @@
       }
     ];
 
-    let daftarRecords = JSON.parse(localStorage.getItem('tj_daftar_records')) || [
+    // Базаи алоҳида барои Дафтар
+    let daftarList = JSON.parse(localStorage.getItem('tj_only_daftar')) || [
       {
-        id: 101,
+        id: 201,
         date: new Date().toISOString().split('T')[0],
-        type: "Дафтар",
         client: "Фирдавс",
         phone: "900001122",
-        given: 300,
-        paid: 100,
-        note: "Барои 5 кепка"
+        note: "Кепка RUS (5 дона)",
+        given: 275,
+        paid: 100
+      }
+    ];
+
+    // Базаи алоҳида барои Saldo
+    let saldoList = JSON.parse(localStorage.getItem('tj_only_saldo')) || [
+      {
+        id: 301,
+        date: new Date().toISOString().split('T')[0],
+        client: "Комрон",
+        phone: "918005544",
+        note: "Сумка ва Шапка",
+        given: 450,
+        paid: 200
       }
     ];
 
     window.cloudSaveHook = null;
     window.isCloudConnected = false;
 
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('view-trade').classList.toggle('hidden', tab !== 'trade');
+      document.getElementById('view-daftar').classList.toggle('hidden', tab !== 'daftar');
+      document.getElementById('view-saldo').classList.toggle('hidden', tab !== 'saldo');
+
+      document.getElementById('tab-btn-trade').className = 'tab-btn' + (tab === 'trade' ? ' active-trade' : '');
+      document.getElementById('tab-btn-daftar').className = 'tab-btn' + (tab === 'daftar' ? ' active-daftar' : '');
+      document.getElementById('tab-btn-saldo').className = 'tab-btn' + (tab === 'saldo' ? ' active-saldo' : '');
+
+      if (tab === 'trade') render();
+      if (tab === 'daftar') renderDaftarPage();
+      if (tab === 'saldo') renderSaldoPage();
+    }
+
     function saveData() {
       localStorage.setItem('tj_pro_records', JSON.stringify(records));
-      localStorage.setItem('tj_daftar_records', JSON.stringify(daftarRecords));
+      localStorage.setItem('tj_only_daftar', JSON.stringify(daftarList));
+      localStorage.setItem('tj_only_saldo', JSON.stringify(saldoList));
       if (typeof window.cloudSaveHook === 'function') {
-        window.cloudSaveHook(records, daftarRecords);
+        window.cloudSaveHook(records, daftarList, saldoList);
       }
     }
 
     async function manualSave() {
       localStorage.setItem('tj_pro_records', JSON.stringify(records));
-      localStorage.setItem('tj_daftar_records', JSON.stringify(daftarRecords));
+      localStorage.setItem('tj_only_daftar', JSON.stringify(daftarList));
+      localStorage.setItem('tj_only_saldo', JSON.stringify(saldoList));
       const statusEl = document.getElementById('sync-status');
 
       if (window.isCloudConnected && typeof window.cloudSaveHook === 'function') {
         statusEl.textContent = "⏳ Дар ҳоли сабт ба аккаунт...";
         try {
-          await window.cloudSaveHook(records, daftarRecords);
-          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Дар ҳамаи телефонҳо мебарояд)";
-          alert("✅ Ҳамаи маълумот (ҷадвал ва Дафтар/Saldo) ба аккаунти шумо сабт шуд!");
+          await window.cloudSaveHook(records, daftarList, saldoList);
+          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Ҳисоби тиҷорат + Дафтар + Saldo)";
+          alert("✅ Ҳамаи маълумот (Ҳисоби тиҷорат, Дафтар ва Saldo) ба аккаунти шумо сабт шуд!");
         } catch (e) {
           statusEl.textContent = "❌ Хатогӣ ҳангоми сабт!";
           alert("Хатогӣ ҳангоми сабт: " + e.message);
@@ -380,6 +481,7 @@
       document.body.classList.toggle('dark');
     }
 
+    // --- Функсияҳои Ҳисоби Тиҷорат ---
     function addRow() {
       const now = new Date();
       records.unshift({
@@ -508,8 +610,8 @@
         debt += (r.debt || 0);
       });
 
-      const extraSaldo = daftarRecords.filter(d => d.type === 'Saldo').reduce((s, d) => s + ((d.given||0) - (d.paid||0)), 0);
-      const extraDaftar = daftarRecords.filter(d => d.type === 'Дафтар').reduce((s, d) => s + ((d.given||0) - (d.paid||0)), 0);
+      const daftarRem = daftarList.reduce((s, d) => s + ((d.given||0) - (d.paid||0)), 0);
+      const saldoRem = saldoList.reduce((s, d) => s + ((d.given||0) - (d.paid||0)), 0);
 
       const net = profit - exp;
 
@@ -525,9 +627,9 @@
       document.getElementById('p-cash').textContent = cash.toFixed(1) + ' TJS';
       document.getElementById('p-dc').textContent = dc.toFixed(1) + ' TJS';
       document.getElementById('p-alif').textContent = alif.toFixed(1) + ' TJS';
-      document.getElementById('p-saldo').textContent = (saldo + extraSaldo).toFixed(1) + ' TJS';
+      document.getElementById('p-saldo').textContent = (saldo + saldoRem).toFixed(1) + ' TJS';
       document.getElementById('p-sber').textContent = sber.toFixed(1) + ' TJS';
-      document.getElementById('p-daftar').textContent = (daftar + extraDaftar).toFixed(1) + ' TJS';
+      document.getElementById('p-daftar').textContent = (daftar + daftarRem).toFixed(1) + ' TJS';
       document.getElementById('p-debt').textContent = debt.toFixed(1) + ' TJS';
     }
 
@@ -589,35 +691,25 @@
       calculateSummary();
     }
 
-    function openDaftarModal(filterType) {
-      document.getElementById('d-filter-type').value = (filterType === 'all') ? '' : filterType;
-      renderDaftar();
-      document.getElementById('daftar-modal').classList.remove('hidden');
-    }
-
-    function closeDaftarModal() {
-      document.getElementById('daftar-modal').classList.add('hidden');
-      calculateSummary();
-    }
-
-    function addDaftarRow() {
-      const currentFilter = document.getElementById('d-filter-type').value || 'Дафтар';
-      daftarRecords.unshift({
+    // --- Функсияҳои умумӣ барои Дафтар ва Saldo ---
+    function addDebtItem(which) {
+      const target = which === 'daftar' ? daftarList : saldoList;
+      target.unshift({
         id: Date.now(),
         date: new Date().toISOString().split('T')[0],
-        type: currentFilter,
         client: "",
         phone: "",
+        note: "",
         given: 0,
-        paid: 0,
-        note: ""
+        paid: 0
       });
       saveData();
-      renderDaftar();
+      which === 'daftar' ? renderDaftarPage() : renderSaldoPage();
     }
 
-    function updateDaftar(id, field, val) {
-      const item = daftarRecords.find(d => d.id === id);
+    function updateDebtItem(which, id, field, val) {
+      const target = which === 'daftar' ? daftarList : saldoList;
+      const item = target.find(x => x.id === id);
       if (!item) return;
       if (field === 'given' || field === 'paid') {
         item[field] = parseFloat(val) || 0;
@@ -625,87 +717,137 @@
         item[field] = val;
       }
       saveData();
-      renderDaftar();
+      which === 'daftar' ? renderDaftarPage() : renderSaldoPage();
       calculateSummary();
     }
 
-    function deleteDaftar(id) {
-      if (!confirm("Оё ин муштариро нест мекунед?")) return;
-      daftarRecords = daftarRecords.filter(d => d.id !== id);
-      saveData();
-      renderDaftar();
+    function deleteDebtItem(which, id) {
+      if (!confirm("Оё ин сабти қарзро нест мекунед?")) return;
+      if (which === 'daftar') {
+        daftarList = daftarList.filter(x => x.id !== id);
+        saveData();
+        renderDaftarPage();
+      } else {
+        saldoList = saldoList.filter(x => x.id !== id);
+        saveData();
+        renderSaldoPage();
+      }
       calculateSummary();
     }
 
-    function renderDaftar() {
-      const q = document.getElementById('d-search').value.toLowerCase();
-      const t = document.getElementById('d-filter-type').value;
+    function renderDaftarPage() {
+      const q = document.getElementById('df-search').value.toLowerCase();
+      const st = document.getElementById('df-status').value;
 
-      const filtered = daftarRecords.filter(d => {
-        if (t && d.type !== t) return false;
+      const filtered = daftarList.filter(d => {
+        const rem = (d.given || 0) - (d.paid || 0);
+        if (st === 'debt' && rem <= 0) return false;
+        if (st === 'closed' && rem > 0) return false;
         if (q) {
-          const str = `${d.client} ${d.phone} ${d.note}`.toLowerCase();
-          if (!str.includes(q)) return false;
+          const text = `${d.client} ${d.phone} ${d.note}`.toLowerCase();
+          if (!text.includes(q)) return false;
         }
         return true;
       });
 
-      let totGiven = 0, totPaid = 0;
-      filtered.forEach(d => {
-        totGiven += (d.given || 0);
-        totPaid += (d.paid || 0);
-      });
+      let g = 0, p = 0;
+      filtered.forEach(d => { g += (d.given || 0); p += (d.paid || 0); });
 
-      document.getElementById('d-total-given').textContent = totGiven.toFixed(1) + ' TJS';
-      document.getElementById('d-total-paid').textContent = totPaid.toFixed(1) + ' TJS';
-      document.getElementById('d-total-rem').textContent = (totGiven - totPaid).toFixed(1) + ' TJS';
+      document.getElementById('df-count').textContent = filtered.length;
+      document.getElementById('df-given').textContent = g.toFixed(1) + ' TJS';
+      document.getElementById('df-paid').textContent = p.toFixed(1) + ' TJS';
+      document.getElementById('df-rem').textContent = (g - p).toFixed(1) + ' TJS';
 
-      const body = document.getElementById('daftar-body');
-      body.innerHTML = filtered.map(d => {
+      document.getElementById('daftar-table-body').innerHTML = filtered.map(d => {
         const rem = (d.given || 0) - (d.paid || 0);
         return `
           <tr>
-            <td><input type="date" value="${d.date}" onchange="updateDaftar(${d.id}, 'date', this.value)" style="width:120px;"></td>
-            <td>
-              <select onchange="updateDaftar(${d.id}, 'type', this.value)">
-                <option value="Дафтар" ${d.type === 'Дафтар' ? 'selected' : ''}>📗 Дафтар</option>
-                <option value="Saldo" ${d.type === 'Saldo' ? 'selected' : ''}>🟣 Saldo</option>
-              </select>
-            </td>
-            <td><input type="text" value="${d.client || ''}" placeholder="Номи муштарӣ" oninput="updateDaftar(${d.id}, 'client', this.value)"></td>
-            <td><input type="text" value="${d.phone || ''}" placeholder="Телефон" oninput="updateDaftar(${d.id}, 'phone', this.value)"></td>
-            <td><input type="number" value="${d.given || 0}" oninput="updateDaftar(${d.id}, 'given', this.value)"></td>
-            <td><input type="number" value="${d.paid || 0}" oninput="updateDaftar(${d.id}, 'paid', this.value)"></td>
-            <td class="${rem > 0 ? 'red' : 'green'}">${rem.toFixed(1)}</td>
-            <td><input type="text" value="${d.note || ''}" placeholder="Эзоҳ..." oninput="updateDaftar(${d.id}, 'note', this.value)"></td>
-            <td><button class="btn-danger" onclick="deleteDaftar(${d.id})">✕</button></td>
+            <td><input type="date" value="${d.date}" onchange="updateDebtItem('daftar', ${d.id}, 'date', this.value)" style="width:125px;"></td>
+            <td><input type="text" value="${d.client || ''}" placeholder="Номи муштарӣ" oninput="updateDebtItem('daftar', ${d.id}, 'client', this.value)" style="width:140px;"></td>
+            <td><input type="text" value="${d.phone || ''}" placeholder="Телефон" oninput="updateDebtItem('daftar', ${d.id}, 'phone', this.value)" style="width:120px;"></td>
+            <td><input type="text" value="${d.note || ''}" placeholder="Мағоза / Мол" oninput="updateDebtItem('daftar', ${d.id}, 'note', this.value)" style="width:160px;"></td>
+            <td><input type="number" value="${d.given || 0}" oninput="updateDebtItem('daftar', ${d.id}, 'given', this.value)" style="width:90px;"></td>
+            <td><input type="number" value="${d.paid || 0}" oninput="updateDebtItem('daftar', ${d.id}, 'paid', this.value)" style="width:90px;"></td>
+            <td class="${rem > 0 ? 'red' : 'green'}">${rem.toFixed(1)} TJS</td>
+            <td>${rem > 0 ? '🔴 Қарздор' : '🟢 Пардохт шуд'}</td>
+            <td><button class="btn-danger" onclick="deleteDebtItem('daftar', ${d.id})">✕</button></td>
           </tr>
         `;
       }).join('');
     }
 
-    function exportCSV() {
-      let csv = '\uFEFFСол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Saldo,Сбербанк,Дафтар,Қарзҳо,Фоидаи соф\n';
-      getFiltered().forEach(r => {
-        const left = r.qty - r.sold;
-        const profit = (r.sold * r.sell) - (r.sold * r.buy);
-        const net = profit - r.expense;
-        csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n`;
+    function renderSaldoPage() {
+      const q = document.getElementById('sl-search').value.toLowerCase();
+      const st = document.getElementById('sl-status').value;
+
+      const filtered = saldoList.filter(d => {
+        const rem = (d.given || 0) - (d.paid || 0);
+        if (st === 'debt' && rem <= 0) return false;
+        if (st === 'closed' && rem > 0) return false;
+        if (q) {
+          const text = `${d.client} ${d.phone} ${d.note}`.toLowerCase();
+          if (!text.includes(q)) return false;
+        }
+        return true;
       });
+
+      let g = 0, p = 0;
+      filtered.forEach(d => { g += (d.given || 0); p += (d.paid || 0); });
+
+      document.getElementById('sl-count').textContent = filtered.length;
+      document.getElementById('sl-given').textContent = g.toFixed(1) + ' TJS';
+      document.getElementById('sl-paid').textContent = p.toFixed(1) + ' TJS';
+      document.getElementById('sl-rem').textContent = (g - p).toFixed(1) + ' TJS';
+
+      document.getElementById('saldo-table-body').innerHTML = filtered.map(d => {
+        const rem = (d.given || 0) - (d.paid || 0);
+        return `
+          <tr>
+            <td><input type="date" value="${d.date}" onchange="updateDebtItem('saldo', ${d.id}, 'date', this.value)" style="width:125px;"></td>
+            <td><input type="text" value="${d.client || ''}" placeholder="Номи муштарӣ" oninput="updateDebtItem('saldo', ${d.id}, 'client', this.value)" style="width:140px;"></td>
+            <td><input type="text" value="${d.phone || ''}" placeholder="Телефон" oninput="updateDebtItem('saldo', ${d.id}, 'phone', this.value)" style="width:120px;"></td>
+            <td><input type="text" value="${d.note || ''}" placeholder="Мағоза / Мол" oninput="updateDebtItem('saldo', ${d.id}, 'note', this.value)" style="width:160px;"></td>
+            <td><input type="number" value="${d.given || 0}" oninput="updateDebtItem('saldo', ${d.id}, 'given', this.value)" style="width:90px;"></td>
+            <td><input type="number" value="${d.paid || 0}" oninput="updateDebtItem('saldo', ${d.id}, 'paid', this.value)" style="width:90px;"></td>
+            <td class="${rem > 0 ? 'red' : 'green'}">${rem.toFixed(1)} TJS</td>
+            <td>${rem > 0 ? '🔴 Қарздор' : '🟢 Пардохт шуд'}</td>
+            <td><button class="btn-danger" onclick="deleteDebtItem('saldo', ${d.id})">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCurrentTabCSV() {
+      let csv = '\uFEFF';
+      let filename = 'hisobi-tijorat.csv';
+
+      if (currentTab === 'trade') {
+        csv += 'Сол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Saldo,Сбербанк,Дафтар,Қарзҳо,Фоидаи соф\n';
+        getFiltered().forEach(r => {
+          const left = r.qty - r.sold;
+          const profit = (r.sold * r.sell) - (r.sold * r.buy);
+          const net = profit - r.expense;
+          csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n`;
+        });
+      } else {
+        const list = currentTab === 'daftar' ? daftarList : saldoList;
+        filename = currentTab === 'daftar' ? 'daftar-qarzho.csv' : 'saldo-qarzho.csv';
+        csv += 'Сана,Номи муштарӣ,Телефон,Мағоза / Мол,Қарз гирифт,Пардохт кард,Боқимонда\n';
+        list.forEach(d => {
+          const rem = (d.given || 0) - (d.paid || 0);
+          csv += `${d.date},"${d.client}","${d.phone}","${d.note}",${d.given||0},${d.paid||0},${rem}\n`;
+        });
+      }
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'hisobi-tijorat-pro.csv';
+      link.download = filename;
       link.click();
     }
 
-    function openEmailModal() {
-      document.getElementById('email-modal').classList.remove('hidden');
-    }
-
-    function closeEmailModal() {
-      document.getElementById('email-modal').classList.add('hidden');
-    }
+    function openEmailModal() { document.getElementById('email-modal').classList.remove('hidden'); }
+    function closeEmailModal() { document.getElementById('email-modal').classList.add('hidden'); }
 
     function openFirebaseModal() {
       const saved = JSON.parse(localStorage.getItem('tj_firebase_config')) || {};
@@ -716,9 +858,7 @@
       document.getElementById('firebase-modal').classList.remove('hidden');
     }
 
-    function closeFirebaseModal() {
-      document.getElementById('firebase-modal').classList.add('hidden');
-    }
+    function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
 
     function saveFirebaseConfig() {
       const cfg = {
@@ -770,10 +910,14 @@
             document.getElementById('btn-email-login').classList.add('hidden');
             document.getElementById('user-info').classList.remove('hidden');
             document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
-            document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Маълумот дар iPhone ва ҳамаи телефонҳо сабт мешавад";
+            document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳисоби тиҷорат, Дафтар ва Saldo дар ҳамаи телефонҳо сабт мешаванд";
 
-            window.cloudSaveHook = async (data, daftarData) => {
-              await setDoc(doc(db, "users", user.uid), { records: data, daftar: daftarData }, { merge: true });
+            window.cloudSaveHook = async (data, daftarData, saldoData) => {
+              await setDoc(doc(db, "users", user.uid), {
+                records: data,
+                onlyDaftar: daftarData,
+                onlySaldo: saldoData
+              }, { merge: true });
             };
 
             onSnapshot(doc(db, "users", user.uid), (snap) => {
@@ -782,13 +926,17 @@
                   records = snap.data().records;
                   localStorage.setItem('tj_pro_records', JSON.stringify(records));
                 }
-                if (snap.data().daftar) {
-                  daftarRecords = snap.data().daftar;
-                  localStorage.setItem('tj_daftar_records', JSON.stringify(daftarRecords));
+                if (snap.data().onlyDaftar) {
+                  daftarList = snap.data().onlyDaftar;
+                  localStorage.setItem('tj_only_daftar', JSON.stringify(daftarList));
                 }
-                render();
+                if (snap.data().onlySaldo) {
+                  saldoList = snap.data().onlySaldo;
+                  localStorage.setItem('tj_only_saldo', JSON.stringify(saldoList));
+                }
+                switchTab(currentTab);
               } else {
-                window.cloudSaveHook(records, daftarRecords);
+                window.cloudSaveHook(records, daftarList, saldoList);
               }
             });
           } else {
@@ -831,7 +979,7 @@
         await signInWithEmailAndPassword(auth, email, pass);
         closeEmailModal();
       } catch (e) {
-        alert("Хатогӣ (агар бори аввал бошед, тугмаи 'Сабти ном'-ро пахш кунед): " + e.message);
+        alert("Хатогӣ: " + e.message);
       }
     };
 
@@ -848,7 +996,7 @@
       try {
         await createUserWithEmailAndPassword(auth, email, pass);
         closeEmailModal();
-        alert("✅ Аккаунти шумо сохта шуд ва ҳамаи маълумот сабт гардид!");
+        alert("✅ Аккаунти шумо сохта шуд!");
       } catch (e) {
         alert("Хатогӣ: " + e.message);
       }
