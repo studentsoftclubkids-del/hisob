@@ -113,9 +113,12 @@
               <th>Хароҷот</th>
               <th>Доставчик</th>
               <th>Наличӣ</th>
-              <th>Карта ДС</th>
-              <th>Карта Алиф</th>
-              <th>Қарзҳо</th>
+              <th class="col-dc">Карта ДС</th>
+              <th class="col-alif">Карта Алиф</th>
+              <th class="col-saldo">Saldo</th>
+              <th class="col-sber">Сбербанк</th>
+              <th class="col-daftar">Дафтар</th>
+              <th class="col-debt">Қарзҳо</th>
               <th>Фоидаи соф</th>
               <th>Амал</th>
             </tr>
@@ -125,7 +128,7 @@
       </div>
     </div>
 
-    <!-- Карточкаҳои Ҳисоботи Умумӣ (ДАР ПОЁН) -->
+    <!-- Карточкаҳои Ҳисоботи Умумӣ -->
     <div class="summary-grid">
       <div class="card">
         <div class="label">Ҳамагӣ Штук (Омад)</div>
@@ -161,21 +164,33 @@
       </div>
     </div>
 
-    <!-- Тақсимоти Пулҳо (Наличӣ, ДС, Алиф, Қарзҳо) -->
+    <!-- Тақсимоти Пулҳо (Наличӣ, ДС, Алиф, Saldo, Сбербанк, Дафтар, Қарзҳо) -->
     <div class="payment-grid">
       <div class="pay-card">
         <span>💵 Наличӣ:</span>
         <strong id="p-cash">0 TJS</strong>
       </div>
-      <div class="pay-card">
-        <span>💳 Карта ДС (Dushanbe City):</span>
+      <div class="pay-card card-dc">
+        <span>💳 Карта ДС:</span>
         <strong id="p-dc">0 TJS</strong>
       </div>
-      <div class="pay-card">
+      <div class="pay-card card-alif">
         <span>💳 Карта Алиф:</span>
         <strong id="p-alif">0 TJS</strong>
       </div>
-      <div class="pay-card debt">
+      <div class="pay-card card-saldo">
+        <span>🟣 Saldo:</span>
+        <strong id="p-saldo">0 TJS</strong>
+      </div>
+      <div class="pay-card card-sber">
+        <span>🔄 Сбербанк:</span>
+        <strong id="p-sber">0 TJS</strong>
+      </div>
+      <div class="pay-card card-daftar">
+        <span>📗 Дафтар:</span>
+        <strong id="p-daftar">0 TJS</strong>
+      </div>
+      <div class="pay-card card-debt">
         <span>📕 Қарзҳо:</span>
         <strong id="p-debt">0 TJS</strong>
       </div>
@@ -252,6 +267,9 @@
         cash: 1000,
         dc: 400,
         alif: 150,
+        saldo: 0,
+        sber: 0,
+        daftar: 0,
         debt: 100
       }
     ];
@@ -310,6 +328,9 @@
         cash: 0,
         dc: 0,
         alif: 0,
+        saldo: 0,
+        sber: 0,
+        daftar: 0,
         debt: 0
       });
       saveData();
@@ -319,7 +340,7 @@
     function updateField(id, field, val) {
       const item = records.find(r => r.id === id);
       if (!item) return;
-      const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','debt'];
+      const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','saldo','sber','daftar','debt'];
       item[field] = numFields.includes(field) ? (parseFloat(val) || 0) : val;
       saveData();
       updateRowCalculations(id);
@@ -390,7 +411,7 @@
     function calculateSummary() {
       const list = getFiltered();
       let qty = 0, sold = 0, left = 0, cost = 0, sales = 0, profit = 0, exp = 0;
-      let cash = 0, dc = 0, alif = 0, debt = 0;
+      let cash = 0, dc = 0, alif = 0, saldo = 0, sber = 0, daftar = 0, debt = 0;
 
       list.forEach(r => {
         const rowLeft = r.qty - r.sold;
@@ -406,10 +427,13 @@
         profit += rowProfit;
         exp += r.expense;
 
-        cash += r.cash;
-        dc += r.dc;
-        alif += r.alif;
-        debt += r.debt;
+        cash += (r.cash || 0);
+        dc += (r.dc || 0);
+        alif += (r.alif || 0);
+        saldo += (r.saldo || 0);
+        sber += (r.sber || 0);
+        daftar += (r.daftar || 0);
+        debt += (r.debt || 0);
       });
 
       const net = profit - exp;
@@ -426,6 +450,9 @@
       document.getElementById('p-cash').textContent = cash.toFixed(1) + ' TJS';
       document.getElementById('p-dc').textContent = dc.toFixed(1) + ' TJS';
       document.getElementById('p-alif').textContent = alif.toFixed(1) + ' TJS';
+      document.getElementById('p-saldo').textContent = saldo.toFixed(1) + ' TJS';
+      document.getElementById('p-sber').textContent = sber.toFixed(1) + ' TJS';
+      document.getElementById('p-daftar').textContent = daftar.toFixed(1) + ' TJS';
       document.getElementById('p-debt').textContent = debt.toFixed(1) + ' TJS';
     }
 
@@ -471,10 +498,13 @@
             <td id="profit-${r.id}" class="${profit >= 0 ? 'green' : 'red'}">${profit.toFixed(1)}</td>
             <td><input type="number" value="${r.expense}" oninput="updateField(${r.id}, 'expense', this.value)"></td>
             <td><input type="text" value="${r.courier || ''}" placeholder="Доставчик" oninput="updateField(${r.id}, 'courier', this.value)"></td>
-            <td><input type="number" value="${r.cash}" oninput="updateField(${r.id}, 'cash', this.value)"></td>
-            <td><input type="number" value="${r.dc}" oninput="updateField(${r.id}, 'dc', this.value)"></td>
-            <td><input type="number" value="${r.alif}" oninput="updateField(${r.id}, 'alif', this.value)"></td>
-            <td><input type="number" value="${r.debt}" oninput="updateField(${r.id}, 'debt', this.value)"></td>
+            <td><input type="number" value="${r.cash || 0}" oninput="updateField(${r.id}, 'cash', this.value)"></td>
+            <td class="cell-dc"><input type="number" value="${r.dc || 0}" oninput="updateField(${r.id}, 'dc', this.value)"></td>
+            <td class="cell-alif"><input type="number" value="${r.alif || 0}" oninput="updateField(${r.id}, 'alif', this.value)"></td>
+            <td class="cell-saldo"><input type="number" value="${r.saldo || 0}" oninput="updateField(${r.id}, 'saldo', this.value)"></td>
+            <td class="cell-sber"><input type="number" value="${r.sber || 0}" oninput="updateField(${r.id}, 'sber', this.value)"></td>
+            <td class="cell-daftar"><input type="number" value="${r.daftar || 0}" oninput="updateField(${r.id}, 'daftar', this.value)"></td>
+            <td class="cell-debt"><input type="number" value="${r.debt || 0}" oninput="updateField(${r.id}, 'debt', this.value)"></td>
             <td id="net-${r.id}" class="${net >= 0 ? 'green' : 'red'}">${net.toFixed(1)}</td>
             <td><button class="btn-danger" onclick="deleteRow(${r.id})">✕</button></td>
           </tr>
@@ -485,12 +515,12 @@
     }
 
     function exportCSV() {
-      let csv = '\uFEFFСол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Қарзҳо,Фоидаи соф\n';
+      let csv = '\uFEFFСол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Saldo,Сбербанк,Дафтар,Қарзҳо,Фоидаи соф\n';
       getFiltered().forEach(r => {
         const left = r.qty - r.sold;
         const profit = (r.sold * r.sell) - (r.sold * r.buy);
         const net = profit - r.expense;
-        csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash},${r.dc},${r.alif},${r.debt},${net}\n`;
+        csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
