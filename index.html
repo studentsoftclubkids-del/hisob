@@ -2,7 +2,10 @@
 <html lang="tg">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Ҳисоби Тиҷорат Pro — Дафтар & Saldo</title>
   <style>
     :root {
@@ -15,10 +18,9 @@
       --primary: #10b981;
       --primary-dark: #059669;
       --saldo: #7c3aed;
-      --saldo-dark: #5b21b6;
       --danger: #ef4444;
       --info: #2563eb;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
     }
 
     body.dark {
@@ -49,7 +51,6 @@
       margin: 0 auto;
     }
 
-    /* Экрани Қулф (PIN-код) */
     .lock-overlay {
       position: fixed;
       inset: 0;
@@ -97,7 +98,6 @@
       border-radius: 12px;
     }
 
-    /* Сарлавҳаи Профессионалӣ */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -116,9 +116,7 @@
       margin: 0;
       font-size: 1.25rem;
       font-weight: 800;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #10b981;
     }
 
     .brand-area p {
@@ -127,7 +125,6 @@
       color: var(--muted);
     }
 
-    /* Гузариш байни Ҳисоби Тиҷорат ва Дафтар & Saldo */
     .app-switchers {
       display: flex;
       gap: 8px;
@@ -148,7 +145,7 @@
       border-radius: 12px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .app-pill:hover { color: var(--text); }
@@ -160,10 +157,9 @@
     }
 
     .app-pill.active-ledger {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(124, 58, 237, 0.22));
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(124, 58, 237, 0.22));
       color: var(--text);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
     }
 
     .dual-logos { display: flex; align-items: center; gap: 4px; }
@@ -178,18 +174,17 @@
       font-weight: 900;
       color: #fff;
       font-size: 1rem;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
     }
 
     .app-icon.large { width: 46px; height: 46px; font-size: 1.35rem; border-radius: 13px; }
     .icon-trade { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
     .icon-daftar { background: linear-gradient(135deg, #16a34a, #059669); font-size: 1.15rem; }
-    .icon-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); font-size: 0.68rem; letter-spacing: -0.3px; }
+    .icon-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); font-size: 0.68rem; }
     .icon-saldo.large { font-size: 0.9rem; }
 
     .app-pill-text { display: flex; flex-direction: column; }
     .app-pill-text strong { font-size: 0.9rem; font-weight: 700; }
-    .app-pill-text small { font-size: 0.7rem; opacity: 0.8; }
+    .app-pill-text small { font-size: 0.7rem; opacity: 0.85; }
 
     .actions {
       display: flex;
@@ -217,13 +212,10 @@
       font-weight: 600;
       cursor: pointer;
       font-size: 0.82rem;
-      transition: transform 0.12s, opacity 0.2s;
     }
 
-    button:active { transform: scale(0.97); }
     button:hover { opacity: 0.92; }
     .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-    .btn-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; }
     .btn-google { background: #2563eb; color: #fff; }
     .btn-apple { background: #1e293b; color: #fff; border: 1px solid #475569; }
     .btn-info { background: #0284c7; color: #fff; }
@@ -231,8 +223,8 @@
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; }
 
     input, select {
-      padding: 9px 11px;
-      border-radius: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
@@ -242,9 +234,6 @@
 
     input:focus, select:focus { border-color: var(--primary); }
 
-    /* ================================================= */
-    /* ДИЗАЙНИ КАСБИИ ПРИЛОЖЕНИЯИ ДАФТАР & SALDO         */
-    /* ================================================= */
     .fintech-hero {
       display: flex;
       flex-wrap: wrap;
@@ -285,7 +274,7 @@
     .kpi-green { border-left: 5px solid #10b981; }
     .kpi-purple { border-left: 5px solid #8b5cf6; }
 
-    .kpi-title { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-title { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .kpi-num { font-size: 1.7rem; font-weight: 800; margin: 5px 0 2px; }
     .kpi-red .kpi-num { color: #ef4444; }
     .kpi-green .kpi-num { color: #10b981; }
@@ -302,7 +291,6 @@
       background: var(--surface-2);
     }
 
-    /* Табҳои филтри зуд (Мисли приложенияи мобилӣ) */
     .pill-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -327,7 +315,6 @@
       border-color: var(--primary);
     }
 
-    /* Рӯйхати муштариён */
     .client-list {
       display: flex;
       flex-direction: column;
@@ -350,8 +337,7 @@
 
     .client-row:hover {
       border-color: #10b981;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      transform: translateY(-1px);
     }
 
     .cr-main {
@@ -443,7 +429,6 @@
     .b-saldo { background: rgba(124, 58, 237, 0.24); color: #c4b5fd; }
     .b-overdue { background: rgba(239, 68, 68, 0.24); color: #f87171; }
 
-    /* Лентаи Чати Молии Муштарӣ */
     .chat-feed {
       display: flex;
       flex-direction: column;
@@ -454,7 +439,7 @@
     }
 
     .chat-bubble {
-      max-width: 82%;
+      max-width: 85%;
       padding: 10px 14px;
       border-radius: 14px;
       display: flex;
@@ -476,9 +461,6 @@
       border-right: 4px solid #10b981;
     }
 
-    /* ================================================= */
-    /* ҶАДВАЛИ ҲИСОБИ ТИҶОРАТ                            */
-    /* ================================================= */
     .section {
       background: var(--surface);
       padding: 16px;
@@ -615,7 +597,7 @@
   </style>
 </head>
 <body class="dark">
-  <!-- ЭКРАНИ ҚУЛФ (ЗАЩИТА БО PIN-КОД) -->
+  <!-- ЭКРАНИ ҚУЛФ -->
   <div id="lock-screen" class="lock-overlay hidden">
     <div class="lock-box">
       <div class="lock-icon">🛡️</div>
@@ -634,7 +616,6 @@
         <p id="sync-status">💾 Захира: Дар дастгоҳ (Local) — Барои ҳамаи телефонҳо ворид шавед</p>
       </div>
 
-      <!-- Навигатсияи Касбӣ -->
       <div class="app-switchers">
         <button id="nav-trade" class="app-pill active" onclick="switchView('trade')">
           <span class="app-icon icon-trade">📊</span>
@@ -672,9 +653,7 @@
       </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- БАХШИ 1: ҲИСОБИ ТИҶОРАТ (МОЛҲО ВА ФУРӮШ)                  -->
-    <!-- ========================================================= -->
+    <!-- БАХШИ 1: ҲИСОБИ ТИҶОРАТ -->
     <div id="view-trade">
       <div class="section filters-box">
         <div class="filter-group">
@@ -841,9 +820,7 @@
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- БАХШИ 2: ПРИЛОЖЕНИЯИ КАСБИИ ДАФТАР & SALDO                -->
-    <!-- ========================================================= -->
+    <!-- БАХШИ 2: ДАФТАР & SALDO -->
     <div id="view-ledger" class="hidden">
       <div class="fintech-hero">
         <div class="hero-left">
@@ -861,7 +838,6 @@
         </button>
       </div>
 
-      <!-- 3 Карточкаи асосии KPI -->
       <div class="kpi-grid">
         <div class="kpi-card kpi-red">
           <div>
@@ -892,7 +868,6 @@
       </div>
 
       <div class="section">
-        <!-- Табҳои зуд (Мисли приложенияи телефон) -->
         <div class="pill-tabs" id="pill-tabs">
           <button class="ptab active" onclick="setQuickFilter('all', this)">Ҳамааш</button>
           <button class="ptab" onclick="setQuickFilter('Дафтар', this)">📗 Дафтар</button>
@@ -916,7 +891,7 @@
     </div>
   </div>
 
-  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup) -->
+  <!-- Равзанаи Backup -->
   <div id="backup-modal" class="modal hidden">
     <div class="modal-content">
       <h3>📦 Нусхаи Эҳтиётӣ (Захираи 100% бехатар)</h3>
@@ -934,7 +909,7 @@
     </div>
   </div>
 
-  <!-- Равзанаи Қулфи PIN-код -->
+  <!-- Равзанаи PIN-код -->
   <div id="security-modal" class="modal hidden">
     <div class="modal-content">
       <h3>🛡️ Муҳофизат ва Қулфи Сайт (PIN-код)</h3>
@@ -1037,7 +1012,7 @@
     </div>
   </div>
 
-  <!-- Равзанаи Танзимоти Cloud Firebase -->
+  <!-- Равзанаи Cloud Firebase -->
   <div id="firebase-modal" class="modal hidden">
     <div class="modal-content">
       <h3>⚙️ Пайваст кардани Cloud (Муҳофизат ва Захираи Абрӣ)</h3>
@@ -1062,7 +1037,6 @@
   </div>
 
   <script>
-    // 1. Қулфи PIN-код
     function checkLockOnStart() {
       const savedPin = localStorage.getItem('tj_app_pin');
       if (savedPin && sessionStorage.getItem('tj_unlocked') !== 'true') {
@@ -1102,7 +1076,6 @@
 
     checkLockOnStart();
 
-    // 2. Backup JSON
     function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
@@ -1135,7 +1108,6 @@
       reader.readAsText(file);
     }
 
-    // 3. Маълумот ва Ҷадвал
     const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
@@ -1233,4 +1205,53 @@
       const now = new Date();
       records.unshift({
         id: Date.now(), year: String(now.getFullYear()), month: months[now.getMonth()], day: String(now.getDate()),
-        shop: "", category: "Ке
+        shop: "", category: "Кепка", name: "", color: "", qty: 1, sold: 0, buy: 0, sell: 0,
+        expense: 0, courier: "", cash: 0, dc: 0, alif: 0, saldo: 0, sber: 0, daftar: 0, debt: 0
+      });
+      saveData();
+      render();
+    }
+
+    function updateField(id, field, val) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','saldo','sber','daftar','debt'];
+      item[field] = numFields.includes(field) ? (parseFloat(val) || 0) : val;
+      saveData();
+      updateRowCalculations(id);
+      calculateSummary();
+    }
+
+    function deleteRow(id) {
+      if (!confirm("Оё ин сатрро нест мекунед?")) return;
+      records = records.filter(r => r.id !== id);
+      saveData();
+      render();
+    }
+
+    function resetFilters() {
+      document.getElementById('f-year').value = '';
+      document.getElementById('f-month').value = '';
+      document.getElementById('f-day').value = '';
+      document.getElementById('f-shop').value = '';
+      document.getElementById('f-cat').value = '';
+      document.getElementById('f-search').value = '';
+      render();
+    }
+
+    function getFiltered() {
+      const fy = document.getElementById('f-year').value;
+      const fm = document.getElementById('f-month').value;
+      const fd = document.getElementById('f-day').value;
+      const fshop = document.getElementById('f-shop').value.toLowerCase();
+      const fcat = document.getElementById('f-cat').value;
+      const fs = document.getElementById('f-search').value.toLowerCase();
+
+      return records.filter(r => {
+        if (fy && r.year !== fy) return false;
+        if (fm && r.month !== fm) return false;
+        if (fd && String(r.day) !== fd) return false;
+        if (fshop && !(r.shop || '').toLowerCase().includes(fshop)) return false;
+        if (fcat && r.category !== fcat) return false;
+        if (fs) {
+          const text
