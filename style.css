@@ -1,16 +1,633 @@
-Марҳамат, ҳар ду файли пурра, тоза ва бе ягон сатри шикаста (index.html ва style.css) — бо дизайни лукси Дафтар & Saldo, қулфи PIN-код, Backup ва пайвасти Firebase дар як ҷо оварда шуданд.
+Фаҳмидам! Дар таҳияи қаблӣ style.css алоҳида буд ва эҳтимол дар GitHub дуруст нав нашуда буд, барои ҳамин сайт бе дизайн мебаромад — акнун ман тамоми CSS-ро мустақиман ба даруни як файли ягонаи index.html ҷойгир кардам, то 100% дизайни касбӣ (Fintech / Дафтар & Saldo Pro) фавран кор кунад.
+Барои он ки сайт айнан мисли барномаҳои касбии молиявии телефонӣ (Дафтар ва Saldo) барояд ва ҳеҷ мушкили CSS набошад, ман:
+1. Тамоми дизайнро ба даруни худи index.html гузоштам (дигар ба style.css эҳтиёҷ нест ва ҳеҷ гоҳ бе дизайн намемонад).
+2. Тарҳи касбии Fintech сохтам:
+	• Навигатсияи замонавӣ (Segmented Control): Гузариш байни «📊 Ҳисоби Тиҷорат» ва «Д Saldo — Дафтар & Saldo» бо сояҳо, рангҳои чуқур ва нишонаҳои равшан.
+	• Дашборди профессионалии Дафтар & Saldo:
+		• 3 карточкаи калон бо градиент ва нишонаҳо: 🔴 Ба ман медиҳанд (Қарз), 🟢 Пардохт шуд, ва ⚖️ Ҳамагӣ гардиш.
+		• Ҷудокунии қулай (Pill Tabs): Ҳамааш, 📗 Дафтар, 🟣 Saldo, 🔴 Қарздорон, ⏰ Мӯҳлат гузашта.
+		• Рӯйхати касбии муштариён бо нишондиҳандаи рангии фоизи пардохт (Progress bar), тугмаҳои зуди амал дар худи корт (+ Қарз, − Пардохт, 💬 WhatsApp, 📞 Занг).
+		• Равзанаи муомилот (Чат-лентаи молӣ): Ҳар як амалиёт мисли паёмҳои тарафи чап (сурх — гирифт) ва тарафи рост (сабз — дод) нишон дода мешавад.
 
-1. Файли index.html (Коди пурра ва ислоҳшуда)
+Коди пурра ва ягонаи index.html (Дизайни касбӣ + CSS-и дарунсохт)
 
-Ин кодро нусхабардорӣ карда, ба index.html гузоред:
+Ин кодро пурра нусхабардорӣ карда, ба файли index.html-и худ гузоред ва сабт кунед:
 html
 <!DOCTYPE html>
 <html lang="tg">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ҳисоби Тиҷорат + Дафтар & Saldo</title>
-  <link rel="stylesheet" href="./style.css" />
+  <title>Ҳисоби Тиҷорат Pro — Дафтар & Saldo</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --saldo: #7c3aed;
+      --saldo-dark: #5b21b6;
+      --danger: #ef4444;
+      --info: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark {
+      --bg: #070b14;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263147;
+      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Экрани Қулф (PIN-код) */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.96);
+      backdrop-filter: blur(14px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .lock-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px 26px;
+      border-radius: 22px;
+      max-width: 370px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .lock-box h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .lock-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+    .lock-box input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.7rem;
+      letter-spacing: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+    }
+
+    /* Сарлавҳаи Профессионалӣ */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      padding: 14px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand-area h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-area p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Гузариш байни Ҳисоби Тиҷорат ва Дафтар & Saldo */
+    .app-switchers {
+      display: flex;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .app-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .app-pill:hover { color: var(--text); }
+
+    .app-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .app-pill.active-ledger {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(124, 58, 237, 0.22));
+      color: var(--text);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+    }
+
+    .dual-logos { display: flex; align-items: center; gap: 4px; }
+
+    .app-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-icon.large { width: 46px; height: 46px; font-size: 1.35rem; border-radius: 13px; }
+    .icon-trade { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .icon-daftar { background: linear-gradient(135deg, #16a34a, #059669); font-size: 1.15rem; }
+    .icon-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); font-size: 0.68rem; letter-spacing: -0.3px; }
+    .icon-saldo.large { font-size: 0.9rem; }
+
+    .app-pill-text { display: flex; flex-direction: column; }
+    .app-pill-text strong { font-size: 0.9rem; font-weight: 700; }
+    .app-pill-text small { font-size: 0.7rem; opacity: 0.8; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    button {
+      border: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; }
+    .btn-google { background: #2563eb; color: #fff; }
+    .btn-apple { background: #1e293b; color: #fff; border: 1px solid #475569; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; }
+
+    input, select {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    /* ================================================= */
+    /* ДИЗАЙНИ КАСБИИ ПРИЛОЖЕНИЯИ ДАФТАР & SALDO         */
+    /* ================================================= */
+    .fintech-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(124, 58, 237, 0.18)), var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-left { display: flex; align-items: center; gap: 15px; }
+    .hero-left h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .hero-left p { margin: 4px 0 0; font-size: 0.83rem; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-red { border-left: 5px solid #ef4444; }
+    .kpi-green { border-left: 5px solid #10b981; }
+    .kpi-purple { border-left: 5px solid #8b5cf6; }
+
+    .kpi-title { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-num { font-size: 1.7rem; font-weight: 800; margin: 5px 0 2px; }
+    .kpi-red .kpi-num { color: #ef4444; }
+    .kpi-green .kpi-num { color: #10b981; }
+    .kpi-purple .kpi-num { color: #a78bfa; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+    .kpi-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      background: var(--surface-2);
+    }
+
+    /* Табҳои филтри зуд (Мисли приложенияи мобилӣ) */
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ptab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ptab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Рӯйхати муштариён */
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .client-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .client-row:hover {
+      border-color: #10b981;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .cr-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .av-daftar { background: linear-gradient(135deg, #16a34a, #059669); }
+    .av-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+
+    .cr-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cr-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .progress-wrap {
+      width: 140px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 99px;
+    }
+
+    .cr-quick-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .qbtn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .qbtn-give { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .qbtn-pay { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .cr-balance {
+      text-align: right;
+      min-width: 115px;
+    }
+
+    .cr-sum { font-size: 1.18rem; font-weight: 800; }
+    .cr-lbl { font-size: 0.72rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .b-daftar { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+    .b-saldo { background: rgba(124, 58, 237, 0.24); color: #c4b5fd; }
+    .b-overdue { background: rgba(239, 68, 68, 0.24); color: #f87171; }
+
+    /* Лентаи Чати Молии Муштарӣ */
+    .chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 6px 2px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .bubble-give {
+      align-self: flex-start;
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid #ef4444;
+    }
+
+    .bubble-pay {
+      align-self: flex-end;
+      background: rgba(16, 185, 129, 0.12);
+      border-right: 4px solid #10b981;
+    }
+
+    /* ================================================= */
+    /* ҶАДВАЛИ ҲИСОБИ ТИҶОРАТ                            */
+    /* ================================================= */
+    .section {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 { margin: 0; font-size: 1.05rem; }
+
+    .filters-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card .label { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .card .val { font-size: 1.15rem; font-weight: 800; }
+    .card.highlight { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
+    .card.highlight .label { color: rgba(255,255,255,0.9); }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pay-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .card-dc { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
+    .card-dc span, .card-dc strong, .col-dc { color: #38bdf8; }
+    .cell-dc input { border-color: rgba(56, 189, 248, 0.6); color: #38bdf8; font-weight: 700; }
+
+    .card-alif { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
+    .card-alif span, .card-alif strong, .col-alif { color: #10b981; }
+    .cell-alif input { border-color: rgba(16, 185, 129, 0.6); color: #10b981; font-weight: 700; }
+
+    .card-saldo { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
+    .card-saldo span, .card-saldo strong, .col-saldo { color: #a78bfa; }
+    .cell-saldo input { border-color: rgba(139, 92, 246, 0.6); color: #a78bfa; font-weight: 700; }
+
+    .card-sber { border-color: rgba(37, 99, 235, 0.6); background: rgba(37, 99, 235, 0.1); }
+    .card-sber span, .card-sber strong, .col-sber { color: #60a5fa; }
+    .cell-sber input { border-color: rgba(37, 99, 235, 0.6); color: #60a5fa; font-weight: 700; }
+
+    .card-daftar { border-color: rgba(22, 163, 74, 0.6); background: rgba(22, 163, 74, 0.1); }
+    .card-daftar span, .card-daftar strong, .col-daftar { color: #4ade80; }
+    .cell-daftar input { border-color: rgba(22, 163, 74, 0.6); color: #4ade80; font-weight: 700; }
+
+    .card-debt { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
+    .card-debt span, .card-debt strong, .col-debt { color: #f87171; }
+    .cell-debt input { border-color: rgba(239, 68, 68, 0.6); color: #f87171; font-weight: 700; }
+
+    .green { color: #10b981; font-weight: 700; }
+    .red { color: #ef4444; font-weight: 700; }
+    .info-text { color: #38bdf8; }
+    .bold { font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1750px; }
+    th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    td input[type="text"] { width: 105px; }
+    td input[type="number"] { width: 70px; }
+    td select { width: 88px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content h3 { margin-top: 0; color: var(--primary); }
+    .steps { font-size: 0.84rem; line-height: 1.55; padding-left: 18px; }
+    .steps a { color: #38bdf8; }
+    .form-grid { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; }
+    .form-grid input, .form-grid select { width: 100%; padding: 10px; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  </style>
 </head>
 <body class="dark">
   <!-- ЭКРАНИ ҚУЛФ (ЗАЩИТА БО PIN-КОД) -->
@@ -25,14 +642,14 @@ html
   </div>
 
   <div class="container">
-    <!-- Сарлавҳа ва Аккаунтҳо -->
+    <!-- Сарлавҳа -->
     <header>
       <div class="brand-area">
         <h1>📊 Ҳисоби Тиҷорат Pro</h1>
         <p id="sync-status">💾 Захира: Дар дастгоҳ (Local) — Барои ҳамаи телефонҳо ворид шавед</p>
       </div>
 
-      <!-- Ду тугмаи асосии гузариш -->
+      <!-- Навигатсияи Касбӣ -->
       <div class="app-switchers">
         <button id="nav-trade" class="app-pill active" onclick="switchView('trade')">
           <span class="app-icon icon-trade">📊</span>
@@ -49,15 +666,15 @@ html
           </div>
           <div class="app-pill-text">
             <strong>Дафтар & Saldo</strong>
-            <small>Қарзҳо, Муштариён ва Касса</small>
+            <small>Қарзҳо ва Муштариён</small>
           </div>
         </button>
       </div>
 
       <div class="actions">
-        <button id="btn-manual-save" class="btn-primary" onclick="manualSave()">💾 Сахранит</button>
-        <button class="btn-secondary" onclick="openBackupModal()" title="Нусхаи эҳтиётӣ (Backup)">📦 Backup</button>
-        <button class="btn-secondary" onclick="openSecurityModal()" title="Қулфи PIN-код">🛡️ Қулф</button>
+        <button class="btn-primary" onclick="manualSave()">💾 Сахранит</button>
+        <button class="btn-secondary" onclick="openBackupModal()">📦 Backup</button>
+        <button class="btn-secondary" onclick="openSecurityModal()">🛡️ Қулф</button>
         <div id="user-info" class="user-badge hidden">
           <span id="user-name"></span>
           <button class="btn-danger" onclick="accountLogout()">Баромадан</button>
@@ -240,61 +857,68 @@ html
     </div>
 
     <!-- ========================================================= -->
-    <!-- БАХШИ 2: ДАФТАР & SALDO (ПРИЛОЖЕНИЯИ ВОҲИДИ ҚАРЗҲО)        -->
+    <!-- БАХШИ 2: ПРИЛОЖЕНИЯИ КАСБИИ ДАФТАР & SALDO                -->
     <!-- ========================================================= -->
     <div id="view-ledger" class="hidden">
-      <div class="ledger-header">
-        <div class="banner-title">
+      <div class="fintech-hero">
+        <div class="hero-left">
           <div class="dual-logos">
             <span class="app-icon icon-daftar large">Д</span>
             <span class="app-icon icon-saldo large">Saldo</span>
           </div>
           <div>
-            <h2>Дафтар & Saldo — Ҳисоби Қарзҳо</h2>
-            <p>Тамоми муштариён, қарзҳо, пардохтҳо, мӯҳлати баргардонидан ва паёми WhatsApp дар як ҷо</p>
+            <h2>Дафтар & Saldo — Идораи Қарзҳо</h2>
+            <p>Бақайдгирии қарзҳо, пардохти қисмӣ, мӯҳлати баргардонидан ва паёми WhatsApp</p>
           </div>
         </div>
-        <button class="btn-primary" style="padding:12px 20px; font-size:0.95rem;" onclick="openNewClientModal()">
-          + Иловаи одам
+        <button class="btn-primary" style="padding:12px 22px; font-size:0.95rem; border-radius:12px;" onclick="openNewClientModal()">
+          + Иловаи муштарии нав
         </button>
       </div>
 
-      <!-- Карточкаҳои асосии Дафтар & Saldo -->
-      <div class="ledger-top-cards">
-        <div class="l-card l-give">
+      <!-- 3 Карточкаи асосии KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-red">
           <div>
-            <span class="l-badge">🔴 БА МАН МЕДИҲАНД (БОҚИМОНДАИ ҚАРЗ)</span>
-            <div class="l-big-val" id="ld-total-rem">0.0 TJS</div>
-            <small id="ld-debtors-count">0 нафар қарздор</small>
+            <div class="kpi-title">🔴 Ба ман медиҳанд (Қарзи боқимонда)</div>
+            <div class="kpi-num" id="ld-total-rem">0.0 TJS</div>
+            <div class="kpi-sub" id="ld-debtors-count">0 нафар қарздор</div>
           </div>
-          <div class="l-icon">📈</div>
+          <div class="kpi-circle">📉</div>
         </div>
 
-        <div class="l-card l-paid">
+        <div class="kpi-card kpi-green">
           <div>
-            <span class="l-badge">🟢 ПАРДОХТ КАРДАНД / ГИРИФТАМ</span>
-            <div class="l-big-val" id="ld-total-paid">0.0 TJS</div>
-            <small id="ld-total-given-lbl">Аз ҳамагӣ 0.0 TJS қарз</small>
+            <div class="kpi-title">🟢 Пардохт карданд (Гирифтам)</div>
+            <div class="kpi-num" id="ld-total-paid">0.0 TJS</div>
+            <div class="kpi-sub" id="ld-paid-pct">0% баргардонида шуд</div>
           </div>
-          <div class="l-icon">✅</div>
+          <div class="kpi-circle">✅</div>
+        </div>
+
+        <div class="kpi-card kpi-purple">
+          <div>
+            <div class="kpi-title">⚖️ Ҳамагӣ гардиши қарз</div>
+            <div class="kpi-num" id="ld-total-given">0.0 TJS</div>
+            <div class="kpi-sub" id="ld-clients-total">Ҳамагӣ 0 муштарӣ</div>
+          </div>
+          <div class="kpi-circle">💼</div>
         </div>
       </div>
 
-      <!-- Ҷустуҷӯ, Тартиб ва Филтрҳои Дафтар & Saldo -->
       <div class="section">
+        <!-- Табҳои зуд (Мисли приложенияи телефон) -->
+        <div class="pill-tabs" id="pill-tabs">
+          <button class="ptab active" onclick="setQuickFilter('all', this)">Ҳамааш</button>
+          <button class="ptab" onclick="setQuickFilter('Дафтар', this)">📗 Дафтар</button>
+          <button class="ptab" onclick="setQuickFilter('Saldo', this)">🟣 Saldo</button>
+          <button class="ptab" onclick="setQuickFilter('debt', this)">🔴 Қарздорон</button>
+          <button class="ptab" onclick="setQuickFilter('overdue', this)">⏰ Мӯҳлат гузашта</button>
+          <button class="ptab" onclick="setQuickFilter('paid', this)">🟢 Ҳисоб баробар</button>
+        </div>
+
         <div class="filters-box" style="margin-bottom:14px;">
-          <input type="text" id="ld-search" placeholder="🔍 Ҷустуҷӯ бо ном, телефон ё мол..." oninput="renderLedger()" style="flex:1; min-width:210px;" />
-          <select id="ld-type-filter" onchange="renderLedger()">
-            <option value="all">Ҳамааш (Дафтар + Saldo)</option>
-            <option value="Дафтар">📗 Танҳо Дафтар</option>
-            <option value="Saldo">🟣 Танҳо Saldo</option>
-          </select>
-          <select id="ld-status-filter" onchange="renderLedger()">
-            <option value="all">Ҳамаи одамҳо</option>
-            <option value="debt">🔴 Қарздорон (Боқимонда > 0)</option>
-            <option value="overdue">⏰ Мӯҳлаташ гузашта</option>
-            <option value="paid">🟢 Ҳисоб баробар (0)</option>
-          </select>
+          <input type="text" id="ld-search" placeholder="🔍 Ҷустуҷӯ бо ном, телефон ё мол..." oninput="renderLedger()" style="flex:1; min-width:220px;" />
           <select id="ld-sort" onchange="renderLedger()">
             <option value="recent">🕒 Охирин амалиёт</option>
             <option value="highest">💰 Қарзи калонтарин</option>
@@ -302,19 +926,19 @@ html
           </select>
         </div>
 
-        <div id="ledger-list" class="ledger-rows"></div>
+        <div id="ledger-list" class="client-list"></div>
       </div>
     </div>
   </div>
 
-  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup JSON) -->
+  <!-- Равзанаи Нусхаи Эҳтиётӣ (Backup) -->
   <div id="backup-modal" class="modal hidden">
     <div class="modal-content">
       <h3>📦 Нусхаи Эҳтиётӣ (Захираи 100% бехатар)</h3>
-      <p>Барои он ки ҳеҷ гоҳ маълумоти муштариён ва ҷадвал гум нашавад, шумо метавонед нусхаи пурраи онро ба телефон/компютер бор кунед ё аз нав барқарор намоед:</p>
+      <p>Нусхаи пурраи муштариён ва ҷадвалро ба телефон/компютер бор кунед ё аз нав барқарор намоед:</p>
       <div style="display:flex; flex-direction:column; gap:10px; margin:14px 0;">
         <button class="btn-primary" style="padding:11px;" onclick="downloadBackupFile()">⬇️ Зеркашии нусхаи эҳтиётӣ (Файл)</button>
-        <label class="btn-info" style="padding:11px; text-align:center; border-radius:8px; cursor:pointer;">
+        <label class="btn-info" style="padding:11px; text-align:center; border-radius:10px; cursor:pointer;">
           ⬆️ Барқарор кардан аз файл (Restore)
           <input type="file" accept=".json" onchange="restoreBackupFile(event)" style="display:none;" />
         </label>
@@ -325,33 +949,33 @@ html
     </div>
   </div>
 
-  <!-- Равзанаи Муҳофизат (PIN-код) -->
+  <!-- Равзанаи Қулфи PIN-код -->
   <div id="security-modal" class="modal hidden">
     <div class="modal-content">
       <h3>🛡️ Муҳофизат ва Қулфи Сайт (PIN-код)</h3>
-      <p>Барои он ки ҳеҷ кас бе иҷозати шумо ба сайт ворид шуда натавонад, як PIN-коди 4 ё 6-рақама гузоред:</p>
+      <p>Як PIN-коди 4 ё 6-рақама гузоред, то бе иҷозати шумо касе ворид шуда натавонад:</p>
       <div class="form-grid">
         <input type="password" id="new-pin" maxlength="6" placeholder="PIN-коди нав (масалан: 1234)" inputmode="numeric" />
       </div>
       <div class="modal-actions">
-        <button class="btn-primary" onclick="savePin()">💾 Фаъол кардани Қулф</button>
-        <button class="btn-danger" onclick="removePin()">🔓 Хомӯш кардани Қулф</button>
+        <button class="btn-primary" onclick="savePin()">💾 Фаъол кардан</button>
+        <button class="btn-danger" onclick="removePin()">🔓 Хомӯш кардан</button>
         <button class="btn-secondary" onclick="closeSecurityModal()">Пӯшидан</button>
       </div>
     </div>
   </div>
 
-  <!-- Равзанаи Иловаи Одами Нав ба Дафтар & Saldo -->
+  <!-- Равзанаи Иловаи Муштарии Нав -->
   <div id="new-client-modal" class="modal hidden">
     <div class="modal-content">
-      <h3>➕ Иловаи одами нав ба Дафтар & Saldo</h3>
+      <h3>➕ Иловаи муштарии нав</h3>
       <div class="form-grid">
         <label style="font-size:0.8rem; color:var(--muted);">Кадом система?</label>
         <select id="nc-system">
           <option value="Дафтар">📗 Дафтар</option>
           <option value="Saldo">🟣 Saldo</option>
         </select>
-        <input type="text" id="nc-name" placeholder="Номи одам (масалан: Аҳмад)" />
+        <input type="text" id="nc-name" placeholder="Номи муштарӣ (масалан: Аҳмад)" />
         <input type="tel" id="nc-phone" placeholder="Рақами телефон (масалан: 900112233)" />
         <input type="text" id="nc-note" placeholder="Кадом молро гирифт? (масалан: 10 кепкаи RUS)" />
         <input type="number" id="nc-amount" placeholder="Маблағи қарзи аввал (TJS)" />
@@ -365,27 +989,27 @@ html
     </div>
   </div>
 
-  <!-- Равзанаи Чати Молии Одам -->
+  <!-- Равзанаи Чати Молии Муштарӣ -->
   <div id="tx-modal" class="modal hidden">
     <div class="modal-content" style="max-width: 580px; max-height: 92vh; overflow-y: auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px;">
         <div>
           <h3 id="tx-client-name" style="margin:0;">Муштарӣ</h3>
-          <div id="tx-client-info" style="font-size:0.82rem; color:var(--muted); margin-top:3px;"></div>
+          <div id="tx-client-info" style="font-size:0.8rem; color:var(--muted); margin-top:3px;"></div>
         </div>
         <button class="btn-danger" onclick="closeTxModal()">✕</button>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:12px 0; text-align:center;">
-        <div class="card" style="padding:8px;">
+        <div class="card" style="padding:9px;">
           <div class="label">Ӯ гирифт (+)</div>
           <div class="red" id="tx-stat-given">0 TJS</div>
         </div>
-        <div class="card" style="padding:8px;">
+        <div class="card" style="padding:9px;">
           <div class="label">Ӯ дод (−)</div>
           <div class="green" id="tx-stat-paid">0 TJS</div>
         </div>
-        <div class="card" style="padding:8px;">
+        <div class="card" style="padding:9px;">
           <div class="label">Боқимонда</div>
           <div id="tx-stat-rem" style="font-weight:800;">0 TJS</div>
         </div>
@@ -401,13 +1025,13 @@ html
       </div>
 
       <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <a id="btn-call-client" href="#" class="btn-secondary" style="text-decoration:none; text-align:center; padding:8px 12px; border-radius:8px;">📞 Занг</a>
+        <a id="btn-call-client" href="#" class="btn-secondary" style="text-decoration:none; text-align:center; padding:8px 12px; border-radius:10px;">📞 Занг</a>
         <button class="btn-secondary" style="flex:1;" onclick="sendWhatsAppReminder()">💬 Фиристодан ба WhatsApp</button>
         <button class="btn-secondary" onclick="window.print()">🖨️ Чек</button>
       </div>
 
-      <h4 style="margin:0 0 8px; font-size:0.9rem; color:var(--muted);">📜 Таърихи амалиётҳо:</h4>
-      <div id="tx-history-list" class="tx-list"></div>
+      <h4 style="margin:0 0 8px; font-size:0.88rem; color:var(--muted);">📜 Лентаи амалиётҳо:</h4>
+      <div id="tx-history-list" class="chat-feed"></div>
     </div>
   </div>
 
@@ -432,11 +1056,11 @@ html
   <div id="firebase-modal" class="modal hidden">
     <div class="modal-content">
       <h3>⚙️ Пайваст кардани Cloud (Муҳофизат ва Захираи Абрӣ)</h3>
-      <p>Барои сабти бехатар дар аккаунти худ, рамзҳои ройгони <b>Firebase</b>-ро ворид кунед:</p>
+      <p>Рамзҳои ройгони <b>Firebase</b>-ро ворид кунед, то дар iPhone ва компютер якҷоя кор кунад:</p>
       <ol class="steps">
         <li>Ба <a href="https://google.com" target="_blank">google.com</a> даромада, проект созед.</li>
         <li>Дар <b>Authentication → Sign-in method</b> тугмаҳои <b>Google</b> ва <b>Email/Password</b>-ро фаъол кунед.</li>
-        <li>Дар <b>Firestore Database</b> базаро созед ва дар бахши <b>Rules</b> нависед: <code>allow read, write: if request.auth != null && request.auth.uid == userId;</code></li>
+        <li>Дар <b>Firestore Database</b> базаро созед.</li>
         <li>Ба <b>Project Settings → Your apps → Web</b> даромада, рамзҳои поёнро гузоред:</li>
       </ol>
       <div class="form-grid">
@@ -452,8 +1076,8 @@ html
     </div>
   </div>
 
-  <!-- Скрипти асосӣ -->
   <script>
+    // 1. Қулфи PIN-код
     function checkLockOnStart() {
       const savedPin = localStorage.getItem('tj_app_pin');
       if (savedPin && sessionStorage.getItem('tj_unlocked') !== 'true') {
@@ -468,7 +1092,7 @@ html
         sessionStorage.setItem('tj_unlocked', 'true');
         document.getElementById('lock-screen').classList.add('hidden');
       } else {
-        document.getElementById('lock-msg').textContent = "❌ PIN-код нодуруст аст! Аз нав санҷед.";
+        document.getElementById('lock-msg').textContent = "❌ PIN-код нодуруст аст!";
         document.getElementById('lock-msg').style.color = "#ef4444";
       }
     }
@@ -482,7 +1106,7 @@ html
       localStorage.setItem('tj_app_pin', p);
       sessionStorage.setItem('tj_unlocked', 'true');
       closeSecurityModal();
-      alert("🛡️ Қулфи PIN-код фаъол шуд! Бе ин код касе ба сайт даромада наметавонад.");
+      alert("🛡️ Қулфи PIN-код фаъол шуд!");
     }
 
     function removePin() {
@@ -493,6 +1117,7 @@ html
 
     checkLockOnStart();
 
+    // 2. Backup JSON
     function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
@@ -517,7 +1142,7 @@ html
           saveData();
           closeBackupModal();
           switchView(currentView);
-          alert("✅ Ҳамаи маълумоти муштариён ва ҷадвал бо муваффақият барқарор шуд!");
+          alert("✅ Маълумот бо муваффақият барқарор шуд!");
         } catch (err) {
           alert("❌ Файл нодуруст аст!");
         }
@@ -525,10 +1150,12 @@ html
       reader.readAsText(file);
     }
 
+    // 3. Маълумот ва Ҷадвал
     const months = ["Январ","Феврал","Март","Апрел","Май","Июн","Июл","Август","Сентябр","Октябр","Ноябр","Декабр"];
     const categories = ["Кепка","Шапка","Сумка","Папка","Дигар"];
     const years = ["2024","2025","2026","2027"];
     let currentView = 'trade';
+    let quickFilter = 'all';
     let activeClientId = null;
 
     const daySelect = document.getElementById('f-day');
@@ -575,9 +1202,16 @@ html
       if (view === 'trade') {
         render();
       } else {
-        if (filterSys) document.getElementById('ld-type-filter').value = filterSys;
+        if (filterSys) quickFilter = filterSys;
         renderLedger();
       }
+    }
+
+    function setQuickFilter(flt, btn) {
+      quickFilter = flt;
+      document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLedger();
     }
 
     function saveData() {
@@ -597,15 +1231,14 @@ html
         statusEl.textContent = "⏳ Дар ҳоли сабт ба аккаунт...";
         try {
           await window.cloudSaveHook(records, ledgerClients);
-          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд! (Ҳисоби тиҷорат + Дафтар & Saldo)";
-          alert("✅ Ҳамаи маълумоти муштариён ва ҷадвал ба аккаунти шумо сабт шуд!");
+          statusEl.textContent = "✅ Бо муваффақият дар аккаунт сабт шуд!";
+          alert("✅ Ҳамаи маълумот ба аккаунти шумо сабт шуд!");
         } catch (e) {
-          statusEl.textContent = "❌ Хатогӣ ҳангоми сабт!";
           alert("Хатогӣ: " + e.message);
         }
       } else {
         statusEl.textContent = "💾 Дар ин дастгоҳ сабт шуд. Барои дидан дар дигар телефон ворид шавед!";
-        alert("💾 Маълумот дар худи ҳамин дастгоҳ сабт шуд.\n\nБарои дидан дар iPhone ва дигар телефонҳо, бо '🍎 Айдии iPhone' ё '🔵 Google' ворид шавед.");
+        alert("💾 Маълумот дар худи ҳамин дастгоҳ сабт шуд.");
       }
     }
 
@@ -615,500 +1248,323 @@ html
       const now = new Date();
       records.unshift({
         id: Date.now(), year: String(now.getFullYear()), month: months[now.getMonth()], day: String(now.getDate()),
-        shop: "", category: "Кепка", name: "", color: "", qty: 1, sold: 0, buy: 0, sell: 0,
-        expense: 0, courier: "", cash: 0, dc: 0, alif: 0, saldo: 0, sber: 0, daftar: 0, debt: 0
-      });
-      saveData();
-      render();
-    }
-
-    function updateField(id, field, val) {
-      const item = records.find(r => r.id === id);
-      if (!item) return;
-      const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','saldo','sber','daftar','debt'];
-      item[field] = numFields.includes(field) ? (parseFloat(val) || 0) : val;
-      saveData();
-      updateRowCalculations(id);
-      calculateSummary();
-    }
-
-    function deleteRow(id) {
-      if (!confirm("Оё ин сатрро нест мекунед?")) return;
-      records = records.filter(r => r.id !== id);
-      saveData();
-      render();
-    }
-
-    function resetFilters() {
-      document.getElementById('f-year').value = '';
-      document.getElementById('f-month').value = '';
-      document.getElementById('f-day').value = '';
-      document.getElementById('f-shop').value = '';
-      document.getElementById('f-cat').value = '';
-      document.getElementById('f-search').value = '';
-      render();
-    }
-
-    function getFiltered() {
-      const fy = document.getElementById('f-year').value;
-      const fm = document.getElementById('f-month').value;
-      const fd = document.getElementById('f-day').value;
-      const fshop = document.getElementById('f-shop').value.toLowerCase();
-      const fcat = document.getElementById('f-cat').value;
-      const fs = document.getElementById('f-search').value.toLowerCase();
-
-      return records.filter(r => {
-        if (fy && r.year !== fy) return false;
-        if (fm && r.month !== fm) return false;
-        if (fd && String(r.day) !== fd) return false;
-        if (fshop && !(r.shop || '').toLowerCase().includes(fshop)) return false;
-        if (fcat && r.category !== fcat) return false;
-        if (fs) {
-          const text = `${r.name} ${r.color} ${r.courier} ${r.shop}`.toLowerCase();
-          if (!text.includes(fs)) return false;
-        }
-        return true;
-      });
-    }
-
-    function updateRowCalculations(id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      const left = r.qty - r.sold;
-      const profit = (r.sold * r.sell) - (r.sold * r.buy);
-      const net = profit - r.expense;
-
-      const elLeft = document.getElementById('left-' + id);
-      const elProfit = document.getElementById('profit-' + id);
-      const elNet = document.getElementById('net-' + id);
-
-      if (elLeft) elLeft.textContent = left;
-      if (elProfit) {
-        elProfit.textContent = profit.toFixed(1);
-        elProfit.className = profit >= 0 ? 'green' : 'red';
-      }
-      if (elNet) {
-        elNet.textContent = net.toFixed(1);
-        elNet.className = net >= 0 ? 'green' : 'red';
-      }
-    }
-
-    function getClientStats(client) {
-      let given = 0, paid = 0;
-      (client.history || []).forEach(h => {
-        if (h.type === 'give') given += (h.amount || 0);
-        if (h.type === 'pay') paid += (h.amount || 0);
-      });
-      return { given, paid, rem: given - paid };
-    }
-
-    function calculateSummary() {
-      const list = getFiltered();
-      let qty = 0, sold = 0, left = 0, cost = 0, sales = 0, profit = 0, exp = 0;
-      let cash = 0, dc = 0, alif = 0, saldo = 0, sber = 0, daftar = 0, debt = 0;
-
-      list.forEach(r => {
-        const rowLeft = r.qty - r.sold;
-        const rowCost = r.sold * r.buy;
-        const rowSales = r.sold * r.sell;
-        const rowProfit = rowSales - rowCost;
-
-        qty += r.qty; sold += r.sold; left += rowLeft;
-        cost += rowCost; sales += rowSales; profit += rowProfit; exp += r.expense;
-
-        cash += (r.cash || 0); dc += (r.dc || 0); alif += (r.alif || 0);
-        saldo += (r.saldo || 0); sber += (r.sber || 0); daftar += (r.daftar || 0); debt += (r.debt || 0);
-      });
-
-      const daftarRem = ledgerClients.filter(c => c.system === 'Дафтар').reduce((s, c) => s + getClientStats(c).rem, 0);
-      const saldoRem = ledgerClients.filter(c => c.system === 'Saldo').reduce((s, c) => s + getClientStats(c).rem, 0);
-
-      const net = profit - exp;
-
-      document.getElementById('s-qty').textContent = qty;
-      document.getElementById('s-sold').textContent = sold;
-      document.getElementById('s-left').textContent = left;
-      document.getElementById('s-cost').textContent = cost.toFixed(1) + ' TJS';
-      document.getElementById('s-sales').textContent = sales.toFixed(1) + ' TJS';
-      document.getElementById('s-profit').textContent = profit.toFixed(1) + ' TJS';
-      document.getElementById('s-exp').textContent = exp.toFixed(1) + ' TJS';
-      document.getElementById('s-net').textContent = net.toFixed(1) + ' TJS';
-
-      document.getElementById('p-cash').textContent = cash.toFixed(1) + ' TJS';
-      document.getElementById('p-dc').textContent = dc.toFixed(1) + ' TJS';
-      document.getElementById('p-alif').textContent = alif.toFixed(1) + ' TJS';
-      document.getElementById('p-saldo').textContent = (saldo + saldoRem).toFixed(1) + ' TJS';
-      document.getElementById('p-sber').textContent = sber.toFixed(1) + ' TJS';
-      document.getElementById('p-daftar').textContent = (daftar + daftarRem).toFixed(1) + ' TJS';
-      document.getElementById('p-debt').textContent = debt.toFixed(1) + ' TJS';
-    }
-
-    function render() {
-      const list = getFiltered();
-      document.getElementById('table-body').innerHTML = list.map(r => {
-        const left = r.qty - r.sold;
-        const profit = (r.sold * r.sell) - (r.sold * r.buy);
-        const net = profit - r.expense;
-
-        return `
-          <tr>
-            <td><select onchange="updateField(${r.id}, 'year', this.value)">${years.map(y => `<option value="${y}" ${r.year === y ? 'selected' : ''}>${y}</option>`).join('')}</select></td>
-            <td><select onchange="updateField(${r.id}, 'month', this.value)">${months.map(m => `<option value="${m}" ${r.month === m ? 'selected' : ''}>${m}</option>`).join('')}</select></td>
-            <td><select onchange="updateField(${r.id}, 'day', this.value)">${Array.from({length: 31}, (_, i) => i + 1).map(d => `<option value="${d}" ${String(r.day) === String(d) ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
-            <td><input type="text" value="${r.shop || ''}" placeholder="Мағоза" oninput="updateField(${r.id}, 'shop', this.value)"></td>
-            <td><select onchange="updateField(${r.id}, 'category', this.value)">${categories.map(c => `<option value="${c}" ${r.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
-            <td><input type="text" value="${r.name || ''}" placeholder="Ном" oninput="updateField(${r.id}, 'name', this.value)"></td>
-            <td><input type="text" value="${r.color || ''}" placeholder="Ранг" oninput="updateField(${r.id}, 'color', this.value)"></td>
-            <td><input type="number" value="${r.qty}" oninput="updateField(${r.id}, 'qty', this.value)"></td>
-            <td><input type="number" value="${r.sold}" oninput="updateField(${r.id}, 'sold', this.value)"></td>
-            <td id="left-${r.id}" class="bold">${left}</td>
-            <td><input type="number" value="${r.buy}" oninput="updateField(${r.id}, 'buy', this.value)"></td>
-            <td><input type="number" value="${r.sell}" oninput="updateField(${r.id}, 'sell', this.value)"></td>
-            <td id="profit-${r.id}" class="${profit >= 0 ? 'green' : 'red'}">${profit.toFixed(1)}</td>
-            <td><input type="number" value="${r.expense}" oninput="updateField(${r.id}, 'expense', this.value)"></td>
-            <td><input type="text" value="${r.courier || ''}" placeholder="Доставчик" oninput="updateField(${r.id}, 'courier', this.value)"></td>
-            <td><input type="number" value="${r.cash || 0}" oninput="updateField(${r.id}, 'cash', this.value)"></td>
-            <td class="cell-dc"><input type="number" value="${r.dc || 0}" oninput="updateField(${r.id}, 'dc', this.value)"></td>
-            <td class="cell-alif"><input type="number" value="${r.alif || 0}" oninput="updateField(${r.id}, 'alif', this.value)"></td>
-            <td class="cell-saldo"><input type="number" value="${r.saldo || 0}" oninput="updateField(${r.id}, 'saldo', this.value)"></td>
-            <td class="cell-sber"><input type="number" value="${r.sber || 0}" oninput="updateField(${r.id}, 'sber', this.value)"></td>
-            <td class="cell-daftar"><input type="number" value="${r.daftar || 0}" oninput="updateField(${r.id}, 'daftar', this.value)"></td>
-            <td class="cell-debt"><input type="number" value="${r.debt || 0}" oninput="updateField(${r.id}, 'debt', this.value)"></td>
-            <td id="net-${r.id}" class="${net >= 0 ? 'green' : 'red'}">${net.toFixed(1)}</td>
-            <td><button class="btn-danger" onclick="deleteRow(${r.id})">✕</button></td>
-          </tr>
-        `;
-      }).join('');
-      calculateSummary();
-    }
-
-    function openNewClientModal() {
-      const currentSys = document.getElementById('ld-type-filter').value;
-      document.getElementById('nc-system').value = (currentSys === 'Saldo') ? 'Saldo' : 'Дафтар';
-      document.getElementById('nc-name').value = '';
-      document.getElementById('nc-phone').value = '';
-      document.getElementById('nc-note').value = '';
-      document.getElementById('nc-amount').value = '';
-      document.getElementById('nc-due').value = '';
-      document.getElementById('new-client-modal').classList.remove('hidden');
-    }
-
-    function closeNewClientModal() { document.getElementById('new-client-modal').classList.add('hidden'); }
-
-    function saveNewClient() {
-      const system = document.getElementById('nc-system').value;
-      const name = document.getElementById('nc-name').value.trim();
-      const phone = document.getElementById('nc-phone').value.trim();
-      const note = document.getElementById('nc-note').value.trim();
-      const amount = parseFloat(document.getElementById('nc-amount').value) || 0;
-      const dueDate = document.getElementById('nc-due').value;
-
-      if (!name) return alert("Лутфан номи одамро ворид кунед!");
-      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-      ledgerClients.unshift({
-        id: Date.now(), system, name, phone, note, dueDate,
-        history: amount > 0 ? [{ id: Date.now() + 1, date: nowStr, type: 'give', amount, note: note || 'Қарзи аввал' }] : []
-      });
-
-      saveData();
-      closeNewClientModal();
-      renderLedger();
-      calculateSummary();
-    }
-
-    function openTxModal(id) {
-      activeClientId = id;
-      const c = ledgerClients.find(x => x.id === id);
-      if (!c) return;
-
-      const st = getClientStats(c);
-      document.getElementById('tx-client-name').textContent = (c.system === 'Дафтар' ? '📗 ' : '🟣 ') + c.name + ` (${c.system})`;
-      document.getElementById('tx-client-info').textContent = `📞 ${c.phone || 'Бе телефон'} ${c.dueDate ? '• 📅 Мӯҳлат: ' + c.dueDate : ''}`;
-
-      document.getElementById('tx-stat-given').textContent = st.given.toFixed(1) + ' TJS';
-      document.getElementById('tx-stat-paid').textContent = st.paid.toFixed(1) + ' TJS';
-      const remEl = document.getElementById('tx-stat-rem');
-      remEl.textContent = st.rem.toFixed(1) + ' TJS';
-      remEl.className = st.rem > 0 ? 'red' : 'green';
-
-      const callBtn = document.getElementById('btn-call-client');
-      if (c.phone) {
-        callBtn.href = `tel:${c.phone}`;
-        callBtn.classList.remove('hidden');
-      } else {
-        callBtn.classList.add('hidden');
-      }
-
-      document.getElementById('tx-amount').value = '';
-      document.getElementById('tx-note').value = '';
-
-      renderTxHistory(c);
-      document.getElementById('tx-modal').classList.remove('hidden');
-    }
-
-    function closeTxModal() { document.getElementById('tx-modal').classList.add('hidden'); }
-
-    function addTransaction(txType) {
-      const amount = parseFloat(document.getElementById('tx-amount').value) || 0;
-      const note = document.getElementById('tx-note').value.trim();
-      if (amount <= 0) return alert("Маблағро дуруст ворид кунед!");
-
-      const c = ledgerClients.find(x => x.id === activeClientId);
-      if (!c) return;
-
-      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-      c.history.unshift({
-        id: Date.now(), date: nowStr, type: txType, amount,
-        note: note || (txType === 'give' ? 'Қарз гирифт (+)' : 'Пул дод (−)')
-      });
-
-      saveData();
-      openTxModal(activeClientId);
-      renderLedger();
-      calculateSummary();
-    }
-
-    function deleteTxItem(txId) {
-      if (!confirm("Ин амалиётро нест мекунед?")) return;
-      const c = ledgerClients.find(x => x.id === activeClientId);
-      if (!c) return;
-      c.history = c.history.filter(h => h.id !== txId);
-      saveData();
-      openTxModal(activeClientId);
-      renderLedger();
-      calculateSummary();
-    }
-
-    function sendWhatsAppReminder() {
-      const c = ledgerClients.find(x => x.id === activeClientId);
-      if (!c) return;
-      const st = getClientStats(c);
-      const phone = (c.phone || '').replace(/[^0-9]/g, '');
-      const fullPhone = phone.startsWith('992') ? phone : '992' + phone;
-      const msg = `Ассалому алайкум ${c.name}! Ҳисоби шумо дар ${c.system}:\n• Ҳамагӣ гирифтед: ${st.given} TJS\n• Пардохт кардед: ${st.paid} TJS\n• Боқимондаи қарз: ${st.rem} TJS.`;
-      window.open(`https://wa.me{fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    function renderTxHistory(c) {
-      const el = document.getElementById('tx-history-list');
-      if (!c.history || c.history.length === 0) {
-        el.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">Ҳанӯз амалиёт нест.</p>';
-        return;
-      }
-      el.innerHTML = c.history.map(h => `
-        <div class="tx-row">
-          <div>
-            <strong>${h.type === 'give' ? '🔴 Ӯ гирифт (+)' : '🟢 Ӯ дод (−)'}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">${h.date} — ${h.note}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="${h.type === 'give' ? 'red' : 'green'}" style="font-size:1rem;">
-              ${h.type === 'give' ? '+' : '−'}${h.amount.toFixed(1)} TJS
-            </span>
-            <button class="btn-danger" style="padding:2px 6px; font-size:0.75rem;" onclick="deleteTxItem(${h.id})">✕</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function deleteClient(id) {
-      if (!confirm("Оё ин одам ва тамоми таърихи қарзашро нест мекунед?")) return;
-      ledgerClients = ledgerClients.filter(x => x.id !== id);
-      saveData();
-      renderLedger();
-      calculateSummary();
-    }
-
-    function renderLedger() {
-      const q = document.getElementById('ld-search').value.toLowerCase();
-      const sysFlt = document.getElementById('ld-type-filter').value;
-      const stFlt = document.getElementById('ld-status-filter').value;
-      const sortBy = document.getElementById('ld-sort').value;
-      const today = new Date().toISOString().split('T')[0];
-
-      let totGiven = 0, totPaid = 0, totRem = 0, debtors = 0;
-
-      let filtered = ledgerClients.filter(c => {
-        if (sysFlt !== 'all' && c.system !== sysFlt) return false;
-        const st = getClientStats(c);
-        const isOverdue = st.rem > 0 && c.dueDate && c.dueDate < today;
-
-        if (stFlt === 'debt' && st.rem <= 0) return false;
-        if (stFlt === 'paid' && st.rem > 0) return false;
-        if (stFlt === 'overdue' && !isOverdue) return false;
-
-        if (q) {
-          const text = `${c.name} ${c.phone} ${c.note}`.toLowerCase();
-          if (!text.includes(q)) return false;
-        }
-        totGiven += st.given;
-        totPaid += st.paid;
-        totRem += st.rem;
-        if (st.rem > 0) debtors++;
-        return true;
-      });
-
-      if (sortBy === 'highest') {
-        filtered.sort((a, b) => getClientStats(b).rem - getClientStats(a).rem);
-      } else if (sortBy === 'name') {
-        filtered.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-      }
-
-      document.getElementById('ld-total-rem').textContent = totRem.toFixed(1) + ' TJS';
-      document.getElementById('ld-debtors-count').textContent = `${debtors} нафар қарздор (аз ${filtered.length} одам)`;
-      document.getElementById('ld-total-paid').textContent = totPaid.toFixed(1) + ' TJS';
-      document.getElementById('ld-total-given-lbl').textContent = `Аз ҳамагӣ ${totGiven.toFixed(1)} TJS қарз`;
-
-      const container = document.getElementById('ledger-list');
-      if (filtered.length === 0) {
-        container.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Рӯйхат холӣ аст. Тугмаи "+ Иловаи одам"-ро пахш кунед.</p>';
-        return;
-      }
-
-      container.innerHTML = filtered.map(c => {
-        const st = getClientStats(c);
-        const letter = (c.name || '?')[0].toUpperCase();
-        const lastDate = (c.history && c.history[0]) ? c.history[0].date : '';
-        const isDaftar = c.system === 'Дафтар';
-        const isOverdue = st.rem > 0 && c.dueDate && c.dueDate < today;
-
-        return `
-          <div class="ledger-item" onclick="openTxModal(${c.id})">
-            <div class="li-left">
-              <div class="avatar ${isDaftar ? 'av-daftar' : 'av-saldo'}">${letter}</div>
-              <div>
-                <div class="li-name">
-                  ${c.name}
-                  <span class="sys-tag ${isDaftar ? 'tag-daftar' : 'tag-saldo'}">${c.system}</span>
-                  ${isOverdue ? '<span class="sys-tag tag-overdue">⏰ Мӯҳлат гузашт!</span>' : ''}
-                </div>
-                <div class="li-sub">
-                  ${c.phone ? '📞 ' + c.phone : 'Бе рақам'} • 📦 ${c.note || 'Бе эзоҳ'} ${c.dueDate ? '• 📅 Мӯҳлат: ' + c.dueDate : ''} ${lastDate ? '• 🕒 ' + lastDate : ''}
-                </div>
-              </div>
-            </div>
-            <div class="li-right">
-              <div class="li-amount ${st.rem > 0 ? 'red' : 'green'}">
-                ${st.rem.toFixed(1)} TJS
-              </div>
-              <small style="color:var(--muted);">${st.rem > 0 ? 'Ба ман медиҳад' : 'Ҳисоб баробар'}</small>
-            </div>
-            <button class="btn-danger" onclick="event.stopPropagation(); deleteClient(${c.id})" title="Нест кардан">✕</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function exportCurrentCSV() {
-      let csv = '\uFEFF';
-      let filename = 'hisobi-tijorat.csv';
-      if (currentView === 'trade') {
-        csv += 'Сол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Saldo,Сбербанк,Дафтар,Қарзҳо,Фоидаи соф\n';
-        getFiltered().forEach(r => {
-          const left = r.qty - r.sold;
-          const profit = (r.sold * r.sell) - (r.sold * r.buy);
-          const net = profit - r.expense;
-          csv += `${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n`;
-        });
-      } else {
-        filename = 'daftar-va-saldo-qarzho.csv';
-        csv += 'Система,Ном,Телефон,Мол / Эзоҳ,Мӯҳлат,Қарз гирифт,Пардохт кард,Боқимонда\n';
-        ledgerClients.forEach(c => {
-          const st = getClientStats(c);
-          csv += `"${c.system}","${c.name}","${c.phone}","${c.note}","${c.dueDate||''}",${st.given},${st.paid},${st.rem}\n`;
-        });
-      }
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      link.click();
-    }
-
-    function openEmailModal() { document.getElementById('email-modal').classList.remove('hidden'); }
-    function closeEmailModal() { document.getElementById('email-modal').classList.add('hidden'); }
-
-    function openFirebaseModal() {
-      const saved = JSON.parse(localStorage.getItem('tj_firebase_config')) || {};
-      document.getElementById('fb-apiKey').value = saved.apiKey || '';
-      document.getElementById('fb-authDomain').value = saved.authDomain || '';
-      document.getElementById('fb-projectId').value = saved.projectId || '';
-      document.getElementById('fb-appId').value = saved.appId || '';
-      document.getElementById('firebase-modal').classList.remove('hidden');
-    }
-
-    function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
-
-    function saveFirebaseConfig() {
-      const cfg = {
-        apiKey: document.getElementById('fb-apiKey').value.trim(),
-        authDomain: document.getElementById('fb-authDomain').value.trim(),
-        projectId: document.getElementById('fb-projectId').value.trim(),
-        appId: document.getElementById('fb-appId').value.trim()
-      };
-      if (!cfg.apiKey || !cfg.projectId) return alert("apiKey ва projectId-ро ворид кунед!");
-      localStorage.setItem('tj_firebase_config', JSON.stringify(cfg));
-      closeFirebaseModal();
-      location.reload();
-    }
-
-    render();
-  </script>
-
-  <!-- Пайвасти расмии Firebase (Google + Айдии iPhone/Email) -->
-  <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import {
-      getAuth, signInWithPopup, GoogleAuthProvider,
-      signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      signOut, onAuthStateChanged
-    } from "https://gstatic.com";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
-
-    const savedConfig = JSON.parse(localStorage.getItem('tj_firebase_config'));
-    let auth = null, db = null;
-
-    if (savedConfig && savedConfig.apiKey) {
-      try {
-        const app = initializeApp(savedConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            window.isCloudConnected = true;
-            document.getElementById('btn-google-login').classList.add('hidden');
-            document.getElementById('btn-email-login').classList.add('hidden');
-            document.getElementById('user-info').classList.remove('hidden');
-            document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
-            document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳамаи муштариён ва ҳисобҳо дар ҳамаи телефонҳо сабт мешаванд";
-
-            window.cloudSaveHook = async (data, lList) => {
-              await setDoc(doc(db, "users", user.uid), {
-                records: data, unifiedLedger: lList
-              }, { merge: true });
-            };
-
-            onSnapshot(doc(db, "users", user.uid), (snap) => {
-              if (snap.exists()) {
-                if (snap.data().records) { records = snap.data().records; localStorage.setItem('tj_pro_records', JSON.stringify(records)); }
-                if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
-                switchView(currentView);
-              } else {
-                window.cloudSaveHook(records, ledgerClients);
-              }
-            });
-          } else {
-            window.isCloudConnected = false;
-            document.getElementById('btn-google-login').classList.remove('hidden');
-            document.getElementById('btn-email-login').classList.remove('hidden');
-            document.getElementById('user-info').classList.add('hidden');
-            window.cloudSaveHook = null;
-          }
-        });
-      
+        shop: "", category: "Ке
 Используйте код с осторожностью.
+пка", name: "", color: "", qty: 1, sold: 0, buy: 0, sell: 0,
+expense: 0, courier: "", cash: 0, dc: 0, alif: 0, saldo: 0, sber: 0, daftar: 0, debt: 0
+});
+saveData();
+render();
+}
+function updateField(id, field, val) {
+const item = records.find(r => r.id === id);
+if (!item) return;
+const numFields = ['qty','sold','buy','sell','expense','cash','dc','alif','saldo','sber','daftar','debt'];
+item[field] = numFields.includes(field) ? (parseFloat(val) || 0) : val;
+saveData();
+updateRowCalculations(id);
+calculateSummary();
+}
+function deleteRow(id) {
+if (!confirm("Оё ин сатрро нест мекунед?")) return;
+records = records.filter(r => r.id !== id);
+saveData();
+render();
+}
+function resetFilters() {
+document.getElementById('f-year').value = '';
+document.getElementById('f-month').value = '';
+document.getElementById('f-day').value = '';
+document.getElementById('f-shop').value = '';
+document.getElementById('f-cat').value = '';
+document.getElementById('f-search').value = '';
+render();
+}
+function getFiltered() {
+const fy = document.getElementById('f-year').value;
+const fm = document.getElementById('f-month').value;
+const fd = document.getElementById('f-day').value;
+const fshop = document.getElementById('f-shop').value.toLowerCase();
+const fcat = document.getElementById('f-cat').value;
+const fs = document.getElementById('f-search').value.toLowerCase();
+return records.filter(r => {
+if (fy && r.year !== fy) return false;
+if (fm && r.month !== fm) return false;
+if (fd && String(r.day) !== fd) return false;
+if (fshop && !(r.shop || '').toLowerCase().includes(fshop)) return false;
+if (fcat && r.category !== fcat) return false;
+if (fs) {
+const text = r.name {r.color} r.courier {r.shop}.toLowerCase();
+if (!text.includes(fs)) return false;
+}
+return true;
+});
+}
+function updateRowCalculations(id) {
+const r = records.find(x => x.id === id);
+if (!r) return;
+const left = r.qty - r.sold;
+const profit = (r.sold * r.sell) - (r.sold * r.buy);
+const net = profit - r.expense;
+const elLeft = document.getElementById('left-' + id);
+const elProfit = document.getElementById('profit-' + id);
+const elNet = document.getElementById('net-' + id);
+if (elLeft) elLeft.textContent = left;
+if (elProfit) { elProfit.textContent = profit.toFixed(1); elProfit.className = profit >= 0 ? 'green' : 'red'; }
+if (elNet) { elNet.textContent = net.toFixed(1); elNet.className = net >= 0 ? 'green' : 'red'; }
+}
+function getClientStats(client) {
+let given = 0, paid = 0;
+(client.history || []).forEach(h => {
+if (h.type === 'give') given += (h.amount || 0);
+if (h.type === 'pay') paid += (h.amount || 0);
+});
+return { given, paid, rem: given - paid };
+}
+function calculateSummary() {
+const list = getFiltered();
+let qty = 0, sold = 0, left = 0, cost = 0, sales = 0, profit = 0, exp = 0;
+let cash = 0, dc = 0, alif = 0, saldo = 0, sber = 0, daftar = 0, debt = 0;
+list.forEach(r => {
+const rowLeft = r.qty - r.sold;
+const rowCost = r.sold * r.buy;
+const rowSales = r.sold * r.sell;
+const rowProfit = rowSales - rowCost;
+qty += r.qty; sold += r.sold; left += rowLeft;
+cost += rowCost; sales += rowSales; profit += rowProfit; exp += r.expense;
+
+cash += (r.cash || 0); dc += (r.dc || 0); alif += (r.alif || 0);
+saldo += (r.saldo || 0); sber += (r.sber || 0); daftar += (r.daftar || 0); debt += (r.debt || 0);
+});
+const daftarRem = ledgerClients.filter(c => c.system === 'Дафтар').reduce((s, c) => s + getClientStats(c).rem, 0);
+const saldoRem = ledgerClients.filter(c => c.system === 'Saldo').reduce((s, c) => s + getClientStats(c).rem, 0);
+const net = profit - exp;
+document.getElementById('s-qty').textContent = qty;
+document.getElementById('s-sold').textContent = sold;
+document.getElementById('s-left').textContent = left;
+document.getElementById('s-cost').textContent = cost.toFixed(1) + ' TJS';
+document.getElementById('s-sales').textContent = sales.toFixed(1) + ' TJS';
+document.getElementById('s-profit').textContent = profit.toFixed(1) + ' TJS';
+document.getElementById('s-exp').textContent = exp.toFixed(1) + ' TJS';
+document.getElementById('s-net').textContent = net.toFixed(1) + ' TJS';
+document.getElementById('p-cash').textContent = cash.toFixed(1) + ' TJS';
+document.getElementById('p-dc').textContent = dc.toFixed(1) + ' TJS';
+document.getElementById('p-alif').textContent = alif.toFixed(1) + ' TJS';
+document.getElementById('p-saldo').textContent = (saldo + saldoRem).toFixed(1) + ' TJS';
+document.getElementById('p-sber').textContent = sber.toFixed(1) + ' TJS';
+document.getElementById('p-daftar').textContent = (daftar + daftarRem).toFixed(1) + ' TJS';
+document.getElementById('p-debt').textContent = debt.toFixed(1) + ' TJS';
+}
+function render() {
+const list = getFiltered();
+document.getElementById('table-body').innerHTML = list.map(r => {
+const left = r.qty - r.sold;
+const profit = (r.sold * r.sell) - (r.sold * r.buy);
+const net = profit - r.expense;
+return `
+{years.map(y => <option value="${y}" ${r.year === y ? 'selected' : ''}>${y}</option>).join('')}
+{months.map(m => <option value="${m}" ${r.month === m ? 'selected' : ''}>${m}</option>).join('')}{Array.from({length: 31}, (_, i) => i + 1).map(d => <option value="${d}" ${String(r.day) === String(d) ? 'selected' : ''}>${d}</option>).join('')}{categories.map(c => <option value="${c}" ${r.category === c ? 'selected' : ''}>${c}</option>).join('')}${left}${profit.toFixed(1)}${net.toFixed(1)}✕`;}).join('');
+calculateSummary();
+}
+// --- Дафтар & Saldo ---
+function openNewClientModal() {
+document.getElementById('nc-system').value = (quickFilter === 'Saldo') ? 'Saldo' : 'Дафтар';
+document.getElementById('nc-name').value = '';
+document.getElementById('nc-phone').value = '';
+document.getElementById('nc-note').value = '';
+document.getElementById('nc-amount').value = '';
+document.getElementById('nc-due').value = '';
+document.getElementById('new-client-modal').classList.remove('hidden');
+}
+function closeNewClientModal() { document.getElementById('new-client-modal').classList.add('hidden'); }
+function saveNewClient() {
+const system = document.getElementById('nc-system').value;
+const name = document.getElementById('nc-name').value.trim();
+const phone = document.getElementById('nc-phone').value.trim();
+const note = document.getElementById('nc-note').value.trim();
+const amount = parseFloat(document.getElementById('nc-amount').value) || 0;
+const dueDate = document.getElementById('nc-due').value;
+if (!name) return alert("Лутфан номи муштариро ворид кунед!");
+const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+ledgerClients.unshift({
+id: Date.now(), system, name, phone, note, dueDate,
+history: amount > 0 ? [{ id: Date.now() + 1, date: nowStr, type: 'give', amount, note: note || 'Қарзи аввал' }] : []
+});
+saveData();
+closeNewClientModal();
+renderLedger();
+calculateSummary();
+}
+function openTxModal(id, presetMode) {
+activeClientId = id;
+const c = ledgerClients.find(x => x.id === id);
+if (!c) return;
+const st = getClientStats(c);
+document.getElementById('tx-client-name').textContent = (c.system === 'Дафтар' ? '📗 ' : '🟣 ') + c.name +  (\${c.system});
+document.getElementById('tx-client-info').textContent = 📞 \({c.phone \vert{}\vert{} 'Бе телефон'} \){c.dueDate ? '• 📅 Мӯҳлат: ' + c.dueDate : ''};
+document.getElementById('tx-stat-given').textContent = st.given.toFixed(1) + ' TJS';
+document.getElementById('tx-stat-paid').textContent = st.paid.toFixed(1) + ' TJS';
+const remEl = document.getElementById('tx-stat-rem');
+remEl.textContent = st.rem.toFixed(1) + ' TJS';
+remEl.className = st.rem > 0 ? 'red' : 'green';
+const callBtn = document.getElementById('btn-call-client');
+if (c.phone) { callBtn.href = tel:\({c.phone}; callBtn.classList.remove('hidden'); } else { callBtn.classList.add('hidden'); }  document.getElementById('tx-amount').value = ''; document.getElementById('tx-note').value = '';  renderTxHistory(c); document.getElementById('tx-modal').classList.remove('hidden'); if (presetMode) setTimeout(() => document.getElementById('tx-amount').focus(), 100); }  function closeTxModal() { document.getElementById('tx-modal').classList.add('hidden'); }  function addTransaction(txType) { const amount = parseFloat(document.getElementById('tx-amount').value) \vert{}\vert{} 0; const note = document.getElementById('tx-note').value.trim(); if (amount <= 0) return alert("Маблағро дуруст ворид кунед!");  const c = ledgerClients.find(x => x.id === activeClientId); if (!c) return;  const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' '); c.history.unshift({ id: Date.now(), date: nowStr, type: txType, amount, note: note \vert{}\vert{} (txType === 'give' ? 'Қарз гирифт (+)' : 'Пул дод (−)') });  saveData(); openTxModal(activeClientId); renderLedger(); calculateSummary(); }  function deleteTxItem(txId) { if (!confirm("Ин амалиётро нест мекунед?")) return; const c = ledgerClients.find(x => x.id === activeClientId); if (!c) return; c.history = c.history.filter(h => h.id !== txId); saveData(); openTxModal(activeClientId); renderLedger(); calculateSummary(); }  function sendWhatsAppReminder() { const c = ledgerClients.find(x => x.id === activeClientId); if (!c) return; const st = getClientStats(c); const phone = (c.phone \vert{}\vert{} '').replace(/[^0-9]/g, ''); const fullPhone = phone.startsWith('992') ? phone : '992' + phone; const msg = Ассалому алайкум \){c.name}! Ҳисоби шумо дар \({c.system}:\n• Ҳамагӣ гирифтед: \){st.given} TJS\n• Пардохт кардед: \({st.paid} TJS\n• Боқимондаи қарз: \){st.rem} TJS.;
+window.open(https://wa.me{encodeURIComponent(msg)}, '_blank');
+}
+function renderTxHistory(c) {
+const el = document.getElementById('tx-history-list');
+if (!c.history || c.history.length === 0) {
+el.innerHTML = 'Ҳанӯз амалиёт нест.';
+return;
+}
+el.innerHTML = c.history.map(h => `
+${h.type === 'give' ? '🔴 Ӯ гирифт (+)' : '🟢 Ӯ дод (−)'}
+h.date • {h.note}
+h.type === 'give' ? '+' : '−'{h.amount.toFixed(1)} TJS
+✕
+`).join('');
+}
+function deleteClient(id) {
+if (!confirm("Оё ин муштарӣ ва тамоми таърихи қарзашро нест мекунед?")) return;
+ledgerClients = ledgerClients.filter(x => x.id !== id);
+saveData();
+renderLedger();
+calculateSummary();
+}
+function renderLedger() {
+const q = document.getElementById('ld-search').value.toLowerCase();
+const sortBy = document.getElementById('ld-sort').value;
+const today = new Date().toISOString().split('T') [0];
+let totGiven = 0, totPaid = 0, totRem = 0, debtors = 0;
+let filtered = ledgerClients.filter(c => {
+const st = getClientStats(c);
+const isOverdue = st.rem > 0 && c.dueDate && c.dueDate < today;
+if (quickFilter === 'Дафтар' && c.system !== 'Дафтар') return false;
+if (quickFilter === 'Saldo' && c.system !== 'Saldo') return false;
+if (quickFilter === 'debt' && st.rem <= 0) return false;
+if (quickFilter === 'paid' && st.rem > 0) return false;
+if (quickFilter === 'overdue' && !isOverdue) return false;
+if (q) {
+const text = c.name {c.phone} \({c.note}.toLowerCase(); if (!text.includes(q)) return false; } totGiven += st.given; totPaid += st.paid; totRem += st.rem; if (st.rem > 0) debtors++; return true; });  if (sortBy === 'highest') { filtered.sort((a, b) => getClientStats(b).rem - getClientStats(a).rem); } else if (sortBy === 'name') { filtered.sort((a, b) => (a.name \vert{}\vert{} '').localeCompare(b.name \vert{}\vert{} '')); }  const pct = totGiven > 0 ? Math.round((totPaid / totGiven) * 100) : 0; document.getElementById('ld-total-rem').textContent = totRem.toFixed(1) + ' TJS'; document.getElementById('ld-debtors-count').textContent = \){debtors} нафар қарздор;
+document.getElementById('ld-total-paid').textContent = totPaid.toFixed(1) + ' TJS';
+document.getElementById('ld-paid-pct').textContent = \({pct}\% баргардонида шуд; document.getElementById('ld-total-given').textContent = totGiven.toFixed(1) + ' TJS'; document.getElementById('ld-clients-total').textContent = Ҳамагӣ \){filtered.length} муштарӣ;
+const container = document.getElementById('ledger-list');
+if (filtered.length === 0) {
+container.innerHTML = 'Рӯйхат холӣ аст. Тугмаи "+ Иловаи муштарии нав"-ро пахш кунед.';
+return;
+}
+container.innerHTML = filtered.map(c => {
+const st = getClientStats(c);
+const letter = (c.name || '?') [0].toUpperCase();
+const isDaftar = c.system === 'Дафтар';
+const isOverdue = st.rem > 0 && c.dueDate && c.dueDate < today;
+const clientPct = st.given > 0 ? Math.min(100, Math.round((st.paid / st.given) * 100)) : 100;
+return `${letter}
+${c.name}
+${c.system}
+${isOverdue ? '⏰ Мӯҳлат гузашт!' : ''}
+${c.phone ? '📞 ' + c.phone : 'Бе рақам'} • 📦 \(c.note|{}|{}^{\prime }Беэзо{}^{\prime }\){c.dueDate ? '• 📅 ' + c.dueDate : ''}
+• Қарз
+− Пардохт
+${st.rem.toFixed(1)} TJS
+${st.rem > 0 ? 'Боқимонда' : 'Ҳисоб баробар'}
+✕
+`;}).join('');
+}
+function exportCurrentCSV() {
+let csv = '\uFEFF';
+let filename = 'hisobi-tijorat.csv';
+if (currentView === 'trade') {
+csv += 'Сол,Моҳ,Рӯз,Мағоза,Категория,Номи мол,Ранг,Штук,Рафт,Монд,Нархи омад,Нархи фурӯш,Фоида,Хароҷот,Доставчик,Наличӣ,Карта ДС,Карта Алиф,Saldo,Сбербанк,Дафтар,Қарзҳо,Фоидаи соф\n';
+getFiltered().forEach(r => {
+const left = r.qty - r.sold;
+const profit = (r.sold * r.sell) - (r.sold * r.buy);
+const net = profit - r.expense;
+csv += ${r.year},${r.month},${r.day},"${r.shop}","${r.category}","${r.name}","${r.color}",${r.qty},${r.sold},${left},${r.buy},${r.sell},${profit},${r.expense},"${r.courier}",${r.cash||0},${r.dc||0},${r.alif||0},${r.saldo||0},${r.sber||0},${r.daftar||0},${r.debt||0},${net}\n;
+});
+} else {
+filename = 'daftar-va-saldo.csv';
+csv += 'Система,Ном,Телефон,Мол / Эзоҳ,Мӯҳлат,Қарз гирифт,Пардохт кард,Боқимонда\n';
+ledgerClients.forEach(c => {
+const st = getClientStats(c);
+csv += "${c.system}","${c.name}","${c.phone}","${c.note}","${c.dueDate||''}",${st.given},${st.paid},${st.rem}\n;
+});
+}
+const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = filename;
+link.click();
+}
+function openEmailModal() { document.getElementById('email-modal').classList.remove('hidden'); }
+function closeEmailModal() { document.getElementById('email-modal').classList.add('hidden'); }
+function openFirebaseModal() {
+const saved = JSON.parse(localStorage.getItem('tj_firebase_config')) || {};
+document.getElementById('fb-apiKey').value = saved.apiKey || '';
+document.getElementById('fb-authDomain').value = saved.authDomain || '';
+document.getElementById('fb-projectId').value = saved.projectId || '';
+document.getElementById('fb-appId').value = saved.appId || '';
+document.getElementById('firebase-modal').classList.remove('hidden');
+}
+function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
+function saveFirebaseConfig() {
+const cfg = {
+apiKey: document.getElementById('fb-apiKey').value.trim(),
+authDomain: document.getElementById('fb-authDomain').value.trim(),
+projectId: document.getElementById('fb-projectId').value.trim(),
+appId: document.getElementById('fb-appId').value.trim()
+};
+if (!cfg.apiKey || !cfg.projectId) return alert("apiKey ва projectId-ро ворид кунед!");
+localStorage.setItem('tj_firebase_config', JSON.stringify(cfg));
+closeFirebaseModal();
+location.reload();
+}
+render();
+import { initializeApp } from "gstatic.com";
+import {
+getAuth, signInWithPopup, GoogleAuthProvider,
+signInWithEmailAndPassword, createUserWithEmailAndPassword,
+signOut, onAuthStateChanged
+} from "gstatic.com";
+import { getFirestore, doc, setDoc, onSnapshot } from "gstatic.com";
+const savedConfig = JSON.parse(localStorage.getItem('tj_firebase_config'));
+let auth = null, db = null;
+if (savedConfig && savedConfig.apiKey) {
+try {
+const app = initializeApp(savedConfig);
+auth = getAuth(app);
+db = getFirestore(app);
+onAuthStateChanged(auth, (user) => {
+if (user) {
+window.isCloudConnected = true;
+document.getElementById('btn-google-login').classList.add('hidden');
+document.getElementById('btn-email-login').classList.add('hidden');
+document.getElementById('user-info').classList.remove('hidden');
+document.getElementById('user-name').textContent = "👤 " + (user.displayName || user.email);
+document.getElementById('sync-status').textContent = "☁️ Пайваст ба Cloud: Ҳамаи муштариён ва ҳисобҳо дар ҳамаи телефонҳо сабт мешаванд";
+window.cloudSaveHook = async (data, lList) => {
+  await setDoc(doc(db, "users", user.uid), {
+    records: data, unifiedLedger: lList
+  }, { merge: true });
+};
+
+onSnapshot(doc(db, "users", user.uid), (snap) => {
+  if (snap.exists()) {
+    if (snap.data().records) { records = snap.data().records; localStorage.setItem('tj_pro_records', JSON.stringify(records)); }
+    if (snap.data().unifiedLedger) { ledgerClients = snap.data().unifiedLedger; localStorage.setItem('tj_unified_ledger', JSON.stringify(ledgerClients)); }
+    switchView(currentView);
+  } else {
+    window.cloudSaveHook(records, ledgerClients);
+  }
+});
+} else {
+window.isCloudConnected = false;
+document.getElementById('btn-google-login').classList.remove('hidden');
+document.getElementById('btn-email-login').classList.remove('hidden');
+document.getElementById('user-info').classList.add('hidden');
+window.cloudSaveHook = null;
+}
+});
 } catch (e) { console.error(e); }
 }
 window.googleLogin = async function() {
@@ -1129,440 +1585,8 @@ const pass = document.getElementById('auth-pass').value.trim();
 if (!email || pass.length < 6) return alert("Почта ва пароли на кам аз 6 аломатро ворид кунед!");
 try { await createUserWithEmailAndPassword(auth, email, pass); closeEmailModal(); alert("✅ Аккаунти шумо сохта шуд!"); } catch (e) { alert("Хатогӣ: " + e.message); }
 };
-window.accountLogout = async function() { if (auth) await signOut(auth); };  
+window.accountLogout = async function() { if (auth) await signOut(auth); };
 
 
 ```
-2. Файли style.css (Коди пурра ва лукс)
-
-Ин кодро нусхабардорӣ карда, ба style.css гузоред:
-css
-:root {
-  --bg: #f1f5f9;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #cbd5e1;
-  --primary: #10b981;
-  --danger: #ef4444;
-  --info: #3b82f6;
-}
-
-Используйте код с осторожностью.
-body.dark {
---bg: #0b1120;
---card: #1e293b;
---text: #f8fafc;
---muted: #94a3b8;
---border: #334155;
-}
-• {
-box-sizing: border-box;
-font-family: system-ui, -apple-system, sans-serif;
-}
-body {
-margin: 0;
-padding: 12px;
-background: var(--bg);
-color: var(--text);
-}
-/* Экрани Қулф (PIN-код) */
-.lock-overlay {
-position: fixed;
-inset: 0;
-background: rgba(11, 17, 32, 0.96);
-backdrop-filter: blur(10px);
-display: flex;
-justify-content: center;
-align-items: center;
-z-index: 9999;
-padding: 20px;
-}
-.lock-box {
-background: var(--card);
-border: 1px solid var(--border);
-padding: 28px 24px;
-border-radius: 18px;
-max-width: 360px;
-width: 100%;
-text-align: center;
-}
-.lock-icon { font-size: 2.5rem; margin-bottom: 10px; }
-.lock-box h2 { margin: 0 0 8px; font-size: 1.25rem; }
-.lock-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
-.lock-box input {
-width: 100%;
-text-align: center;
-font-size: 1.5rem;
-letter-spacing: 8px;
-padding: 10px;
-margin-bottom: 14px;
-}
-.container {
-max-width: 1450px;
-margin: 0 auto;
-}
-header {
-display: flex;
-flex-wrap: wrap;
-justify-content: space-between;
-align-items: center;
-gap: 12px;
-background: var(--card);
-padding: 14px 18px;
-border-radius: 14px;
-border: 1px solid var(--border);
-margin-bottom: 14px;
-}
-header h1 {
-margin: 0;
-font-size: 1.25rem;
-color: var(--primary);
-}
-header p {
-margin: 4px 0 0;
-font-size: 0.78rem;
-color: var(--muted);
-}
-/* Тугмаҳои Логотипдори Барномаҳо дар боло */
-.app-switchers {
-display: flex;
-flex-wrap: wrap;
-gap: 10px;
-}
-.app-pill {
-display: flex;
-align-items: center;
-gap: 10px;
-background: var(--bg);
-border: 1px solid var(--border);
-color: var(--text);
-padding: 7px 14px;
-border-radius: 12px;
-text-align: left;
-transition: all 0.2s;
-}
-.app-pill.active {
-border-color: #3b82f6;
-background: rgba(59, 130, 246, 0.15);
-box-shadow: 0 0 0 1px #3b82f6;
-}
-.app-pill.active-ledger {
-border-color: #10b981;
-background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(124, 58, 237, 0.22));
-box-shadow: 0 0 0 1px #10b981;
-}
-.dual-logos {
-display: flex;
-align-items: center;
-gap: 4px;
-}
-.app-icon {
-display: inline-flex;
-align-items: center;
-justify-content: center;
-width: 34px;
-height: 34px;
-border-radius: 9px;
-font-weight: 800;
-color: #fff;
-font-size: 1rem;
-}
-.app-icon.large {
-width: 46px;
-height: 46px;
-font-size: 1.3rem;
-border-radius: 12px;
-}
-.icon-trade { background: #2563eb; }
-.icon-daftar { background: #16a34a; font-size: 1.15rem; }
-.icon-saldo { background: #6d28d9; font-size: 0.7rem; letter-spacing: -0.3px; }
-.icon-saldo.large { font-size: 0.92rem; }
-.app-pill-text { display: flex; flex-direction: column; }
-.app-pill-text strong { font-size: 0.88rem; }
-.app-pill-text small { font-size: 0.72rem; color: var(--muted); }
-.actions {
-display: flex;
-flex-wrap: wrap;
-gap: 8px;
-align-items: center;
-}
-.user-badge {
-display: flex;
-align-items: center;
-gap: 8px;
-background: rgba(16, 185, 129, 0.15);
-padding: 5px 10px;
-border-radius: 8px;
-font-size: 0.85rem;
-font-weight: 600;
-}
-button {
-border: none;
-padding: 8px 12px;
-border-radius: 8px;
-font-weight: 600;
-cursor: pointer;
-font-size: 0.82rem;
-}
-button:hover { opacity: 0.92; }
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-google { background: #2563eb; color: #fff; }
-.btn-apple { background: #111827; color: #fff; border: 1px solid #475569; }
-.btn-info { background: var(--info); color: #fff; }
-.btn-secondary { background: var(--border); color: var(--text); }
-.btn-danger { background: var(--danger); color: #fff; padding: 5px 9px; }
-/* Сарлавҳаи Лукси Дафтар & Saldo */
-.ledger-header {
-display: flex;
-flex-wrap: wrap;
-justify-content: space-between;
-align-items: center;
-gap: 14px;
-padding: 18px 22px;
-border-radius: 16px;
-margin-bottom: 14px;
-background: linear-gradient(135deg, rgba(22, 163, 74, 0.12), rgba(109, 40, 217, 0.14)), var(--card);
-border: 1px solid var(--border);
-border-left: 5px solid #16a34a;
-border-right: 5px solid #7c3aed;
-}
-.banner-title { display: flex; align-items: center; gap: 14px; }
-.banner-title h2 { margin: 0; font-size: 1.3rem; }
-.banner-title p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
-/* Ду карточкаи калони лукс */
-.ledger-top-cards {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-gap: 14px;
-margin-bottom: 14px;
-}
-.l-card {
-background: var(--card);
-border: 1px solid var(--border);
-border-radius: 16px;
-padding: 18px 22px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-.l-give { border-left: 6px solid #ef4444; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), transparent), var(--card); }
-.l-paid { border-left: 6px solid #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), transparent), var(--card); }
-.l-badge { font-size: 0.76rem; font-weight: 700; color: var(--muted); letter-spacing: 0.3px; }
-.l-big-val { font-size: 1.75rem; font-weight: 800; margin: 6px 0; }
-.l-give .l-big-val { color: #ef4444; }
-.l-paid .l-big-val { color: #10b981; }
-.l-icon { font-size: 2.2rem; }
-/* Рӯйхати сатрҳои мобилӣ (Копияи аслии Дафтар & Saldo) */
-.ledger-rows {
-display: flex;
-flex-direction: column;
-gap: 10px;
-}
-.ledger-item {
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 14px;
-padding: 14px 18px;
-background: var(--bg);
-border: 1px solid var(--border);
-border-radius: 14px;
-cursor: pointer;
-transition: all 0.2s;
-}
-.ledger-item:hover {
-border-color: #10b981;
-transform: translateY(-1px);
-box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-}
-.li-left {
-display: flex;
-align-items: center;
-gap: 14px;
-flex: 1;
-}
-.li-name {
-font-weight: 700;
-font-size: 1.05rem;
-display: flex;
-flex-wrap: wrap;
-align-items: center;
-gap: 8px;
-}
-.li-sub {
-font-size: 0.8rem;
-color: var(--muted);
-margin-top: 4px;
-}
-.li-right {
-text-align: right;
-margin-right: 8px;
-}
-.li-amount {
-font-size: 1.15rem;
-font-weight: 800;
-}
-.sys-tag {
-font-size: 0.7rem;
-padding: 3px 8px;
-border-radius: 6px;
-font-weight: 700;
-}
-.tag-daftar { background: rgba(22, 163, 74, 0.22); color: #4ade80; }
-.tag-saldo { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
-.tag-overdue { background: rgba(239, 68, 68, 0.25); color: #f87171; }
-.avatar {
-width: 44px;
-height: 44px;
-border-radius: 50%;
-display: flex;
-align-items: center;
-justify-content: center;
-font-weight: 800;
-color: #fff;
-font-size: 1.15rem;
-flex-shrink: 0;
-}
-.av-daftar { background: linear-gradient(135deg, #16a34a, #059669); }
-.av-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
-.tx-list { display: flex; flex-direction: column; gap: 8px; }
-.tx-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 10px 14px;
-border-radius: 10px;
-background: var(--bg);
-border: 1px solid var(--border);
-}
-.filters-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-.filter-group { display: flex; flex-direction: column; gap: 4px; }
-.filter-group label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-input, select {
-padding: 8px 10px;
-border-radius: 8px;
-border: 1px solid var(--border);
-background: var(--bg);
-color: var(--text);
-font-size: 0.85rem;
-}
-.summary-grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-gap: 10px;
-margin-bottom: 12px;
-}
-.card {
-background: var(--card);
-padding: 12px 14px;
-border-radius: 10px;
-border: 1px solid var(--border);
-}
-.card .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-.card .val { font-size: 1.15rem; font-weight: 700; }
-.card.highlight { background: var(--primary); color: #fff; border: none; }
-.card.highlight .label { color: rgba(255,255,255,0.9); }
-.payment-grid {
-display: grid;
-grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-gap: 10px;
-margin-bottom: 14px;
-}
-.pay-card {
-background: var(--card);
-border: 1px solid var(--border);
-padding: 10px 12px;
-border-radius: 10px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-font-size: 0.86rem;
-}
-/* 1. Карта ДС — Кабуди сард */
-.card-dc { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
-.card-dc span, .card-dc strong, .col-dc { color: #0284c7; }
-body.dark .card-dc span, body.dark .card-dc strong, body.dark .col-dc { color: #38bdf8; }
-.cell-dc input { border-color: rgba(56, 189, 248, 0.6); color: #0284c7; font-weight: 700; }
-body.dark .cell-dc input { color: #38bdf8; }
-/* 2. Карта Алиф — Сабзи баланд */
-.card-alif { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
-.card-alif span, .card-alif strong, .col-alif { color: #059669; }
-body.dark .card-alif span, body.dark .card-alif strong, body.dark .col-alif { color: #10b981; }
-.cell-alif input { border-color: rgba(16, 185, 129, 0.6); color: #059669; font-weight: 700; }
-body.dark .cell-alif input { color: #10b981; }
-/* 3. Saldo — Бунафш */
-.card-saldo { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
-.card-saldo span, .card-saldo strong, .col-saldo { color: #7c3aed; }
-body.dark .card-saldo span, body.dark .card-saldo strong, body.dark .col-saldo { color: #a78bfa; }
-.cell-saldo input { border-color: rgba(139, 92, 246, 0.6); color: #7c3aed; font-weight: 700; }
-body.dark .cell-saldo input { color: #a78bfa; }
-/* 4. Сбербанк / Перевод — Кабуди тира */
-.card-sber { border-color: rgba(37, 99, 235, 0.6); background: rgba(37, 99, 235, 0.1); }
-.card-sber span, .card-sber strong, .col-sber { color: #1d4ed8; }
-body.dark .card-sber span, body.dark .card-sber strong, body.dark .col-sber { color: #60a5fa; }
-.cell-sber input { border-color: rgba(37, 99, 235, 0.6); color: #1d4ed8; font-weight: 700; }
-body.dark .cell-sber input { color: #60a5fa; }
-/* 5. Дафтар — Сабзи тоза */
-.card-daftar { border-color: rgba(22, 163, 74, 0.6); background: rgba(22, 163, 74, 0.1); }
-.card-daftar span, .card-daftar strong, .col-daftar { color: #15803d; }
-body.dark .card-daftar span, body.dark .card-daftar strong, body.dark .col-daftar { color: #4ade80; }
-.cell-daftar input { border-color: rgba(22, 163, 74, 0.6); color: #15803d; font-weight: 700; }
-body.dark .cell-daftar input { color: #4ade80; }
-/* 6. Қарзҳо — Сурхи равшан */
-.card-debt { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
-.card-debt span, .card-debt strong, .col-debt { color: #dc2626; }
-body.dark .card-debt span, body.dark .card-debt strong, body.dark .col-debt { color: #f87171; }
-.cell-debt input { border-color: rgba(239, 68, 68, 0.6); color: #dc2626; font-weight: 700; }
-body.dark .cell-debt input { color: #f87171; }
-.green { color: #10b981; font-weight: 700; }
-.red { color: #ef4444; font-weight: 700; }
-.info-text { color: #3b82f6; }
-.bold { font-weight: 700; }
-.section {
-background: var(--card);
-padding: 14px;
-border-radius: 12px;
-border: 1px solid var(--border);
-margin-bottom: 14px;
-}
-.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.section-header h2 { margin: 0; font-size: 1.05rem; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 1750px; }
-th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-td input[type="text"] { width: 105px; }
-td input[type="number"] { width: 70px; }
-td select { width: 88px; }
-.modal {
-position: fixed;
-inset: 0;
-background: rgba(0, 0, 0, 0.78);
-display: flex;
-justify-content: center;
-align-items: center;
-padding: 16px;
-z-index: 100;
-}
-.hidden { display: none !important; }
-.modal-content {
-background: var(--card);
-border: 1px solid var(--border);
-padding: 20px;
-border-radius: 16px;
-max-width: 520px;
-width: 100%;
-box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-.modal-content h3 { margin-top: 0; color: var(--primary); }
-.steps { font-size: 0.85rem; line-height: 1.5; padding-left: 18px; }
-.steps a { color: var(--info); }
-.form-grid { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-.form-grid input { width: 100%; padding: 9px; }
-.modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-
-<FollowUp>
-Ҳар ду файлро ба GitHub гузошта сабт кунед — баъд саҳифаро бо `Ctrl + Shift + R` навсозӣ кунед, то тугмаи **«Дафтар & Saldo»** ва тамоми имкониятҳои нав бе мушкил кор кунанд!
-</FollowUp>
+Танҳо ҳамин як файли `index.html`-ро дар GitHub нав кунед ва саҳифаро бо `Ctrl + Shift + R` кушоед — тамоми дизайни касбии **Дафтар & Saldo** бе ниёз ба файли алоҳидаи CSS фавран кор мекунад!
