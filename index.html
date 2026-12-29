@@ -4,600 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Ҳисоби Тиҷорат Pro — Дафтар & Saldo</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --saldo: #7c3aed;
-      --danger: #ef4444;
-      --info: #2563eb;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-    }
-
-    body.dark {
-      --bg: #070b14;
-      --surface: #111827;
-      --surface-2: #1a2234;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #263147;
-      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      padding: 14px;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 11, 20, 0.96);
-      backdrop-filter: blur(14px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      padding: 20px;
-    }
-
-    .lock-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 32px 26px;
-      border-radius: 22px;
-      max-width: 370px;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-
-    .lock-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #10b981, #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-    }
-
-    .lock-box h2 { margin: 0 0 6px; font-size: 1.3rem; }
-    .lock-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
-    .lock-box input {
-      width: 100%;
-      text-align: center;
-      font-size: 1.7rem;
-      letter-spacing: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
-      border-radius: 12px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      background: var(--surface);
-      padding: 14px 20px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .brand-area h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #10b981;
-    }
-
-    .brand-area p {
-      margin: 3px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .app-switchers {
-      display: flex;
-      gap: 8px;
-      background: var(--bg);
-      padding: 6px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .app-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 12px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .app-pill:hover { color: var(--text); }
-
-    .app-pill.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    }
-
-    .app-pill.active-ledger {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(124, 58, 237, 0.22));
-      color: var(--text);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-
-    .dual-logos { display: flex; align-items: center; gap: 4px; }
-
-    .app-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-weight: 900;
-      color: #fff;
-      font-size: 1rem;
-    }
-
-    .app-icon.large { width: 46px; height: 46px; font-size: 1.35rem; border-radius: 13px; }
-    .icon-trade { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-    .icon-daftar { background: linear-gradient(135deg, #16a34a, #059669); font-size: 1.15rem; }
-    .icon-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); font-size: 0.68rem; }
-    .icon-saldo.large { font-size: 0.9rem; }
-
-    .app-pill-text { display: flex; flex-direction: column; }
-    .app-pill-text strong { font-size: 0.9rem; font-weight: 700; }
-    .app-pill-text small { font-size: 0.7rem; opacity: 0.85; }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-    }
-
-    .user-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    button {
-      border: none;
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.82rem;
-    }
-
-    button:hover { opacity: 0.92; }
-    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-    .btn-google { background: #2563eb; color: #fff; }
-    .btn-apple { background: #1e293b; color: #fff; border: 1px solid #475569; }
-    .btn-info { background: #0284c7; color: #fff; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; }
-
-    input, select {
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    input:focus, select:focus { border-color: var(--primary); }
-
-    .fintech-hero {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 20px 24px;
-      border-radius: 20px;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(124, 58, 237, 0.18)), var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .hero-left { display: flex; align-items: center; gap: 15px; }
-    .hero-left h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
-    .hero-left p { margin: 4px 0 0; font-size: 0.83rem; color: var(--muted); }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-red { border-left: 5px solid #ef4444; }
-    .kpi-green { border-left: 5px solid #10b981; }
-    .kpi-purple { border-left: 5px solid #8b5cf6; }
-
-    .kpi-title { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi-num { font-size: 1.7rem; font-weight: 800; margin: 5px 0 2px; }
-    .kpi-red .kpi-num { color: #ef4444; }
-    .kpi-green .kpi-num { color: #10b981; }
-    .kpi-purple .kpi-num { color: #a78bfa; }
-    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
-    .kpi-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      background: var(--surface-2);
-    }
-
-    .pill-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .ptab {
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ptab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .client-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .client-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .client-row:hover {
-      border-color: #10b981;
-      transform: translateY(-1px);
-    }
-
-    .cr-main {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #fff;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-
-    .av-daftar { background: linear-gradient(135deg, #16a34a, #059669); }
-    .av-saldo { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
-
-    .cr-name {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .cr-meta {
-      font-size: 0.79rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .progress-wrap {
-      width: 140px;
-      height: 6px;
-      background: var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      border-radius: 99px;
-    }
-
-    .cr-quick-btns {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .qbtn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .qbtn-give { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .qbtn-pay { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-
-    .cr-balance {
-      text-align: right;
-      min-width: 115px;
-    }
-
-    .cr-sum { font-size: 1.18rem; font-weight: 800; }
-    .cr-lbl { font-size: 0.72rem; color: var(--muted); }
-
-    .badge {
-      font-size: 0.68rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 700;
-    }
-
-    .b-daftar { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
-    .b-saldo { background: rgba(124, 58, 237, 0.24); color: #c4b5fd; }
-    .b-overdue { background: rgba(239, 68, 68, 0.24); color: #f87171; }
-
-    .chat-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 300px;
-      overflow-y: auto;
-      padding: 6px 2px;
-    }
-
-    .chat-bubble {
-      max-width: 85%;
-      padding: 10px 14px;
-      border-radius: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .bubble-give {
-      align-self: flex-start;
-      background: rgba(239, 68, 68, 0.1);
-      border-left: 4px solid #ef4444;
-    }
-
-    .bubble-pay {
-      align-self: flex-end;
-      background: rgba(16, 185, 129, 0.12);
-      border-right: 4px solid #10b981;
-    }
-
-    .section {
-      background: var(--surface);
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .section-header h2 { margin: 0; font-size: 1.05rem; }
-
-    .filters-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .filter-group { display: flex; flex-direction: column; gap: 4px; }
-    .filter-group label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      padding: 13px 15px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .card .label { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    .card .val { font-size: 1.15rem; font-weight: 800; }
-    .card.highlight { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
-    .card.highlight .label { color: rgba(255,255,255,0.9); }
-
-    .payment-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .pay-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 11px 14px;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-    }
-
-    .card-dc { border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.08); }
-    .card-dc span, .card-dc strong, .col-dc { color: #38bdf8; }
-    .cell-dc input { border-color: rgba(56, 189, 248, 0.6); color: #38bdf8; font-weight: 700; }
-
-    .card-alif { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
-    .card-alif span, .card-alif strong, .col-alif { color: #10b981; }
-    .cell-alif input { border-color: rgba(16, 185, 129, 0.6); color: #10b981; font-weight: 700; }
-
-    .card-saldo { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
-    .card-saldo span, .card-saldo strong, .col-saldo { color: #a78bfa; }
-    .cell-saldo input { border-color: rgba(139, 92, 246, 0.6); color: #a78bfa; font-weight: 700; }
-
-    .card-sber { border-color: rgba(37, 99, 235, 0.6); background: rgba(37, 99, 235, 0.1); }
-    .card-sber span, .card-sber strong, .col-sber { color: #60a5fa; }
-    .cell-sber input { border-color: rgba(37, 99, 235, 0.6); color: #60a5fa; font-weight: 700; }
-
-    .card-daftar { border-color: rgba(22, 163, 74, 0.6); background: rgba(22, 163, 74, 0.1); }
-    .card-daftar span, .card-daftar strong, .col-daftar { color: #4ade80; }
-    .cell-daftar input { border-color: rgba(22, 163, 74, 0.6); color: #4ade80; font-weight: 700; }
-
-    .card-debt { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.1); }
-    .card-debt span, .card-debt strong, .col-debt { color: #f87171; }
-    .cell-debt input { border-color: rgba(239, 68, 68, 0.6); color: #f87171; font-weight: 700; }
-
-    .green { color: #10b981; font-weight: 700; }
-    .red { color: #ef4444; font-weight: 700; }
-    .info-text { color: #38bdf8; }
-    .bold { font-weight: 700; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 1750px; }
-    th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
-    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-    td input[type="text"] { width: 105px; }
-    td input[type="number"] { width: 70px; }
-    td select { width: 88px; }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 200;
-    }
-
-    .hidden { display: none !important; }
-
-    .modal-content {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 22px;
-      border-radius: 20px;
-      max-width: 540px;
-      width: 100%;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-content h3 { margin-top: 0; color: var(--primary); }
-    .steps { font-size: 0.84rem; line-height: 1.55; padding-left: 18px; }
-    .steps a { color: #38bdf8; }
-    .form-grid { display: flex; flex-direction: column; gap: 9px; margin: 14px 0; }
-    .form-grid input, .form-grid select { width: 100%; padding: 10px; }
-    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body class="dark">
-  <!-- ЭКРАНИ ҚУЛФ -->
   <div id="lock-screen" class="lock-overlay hidden">
     <div class="lock-box">
       <div class="lock-icon">🛡️</div>
@@ -609,7 +19,6 @@
   </div>
 
   <div class="container">
-    <!-- Сарлавҳа -->
     <header>
       <div class="brand-area">
         <h1>📊 Ҳисоби Тиҷорат Pro</h1>
@@ -1121,7 +530,7 @@
 
     let records = JSON.parse(localStorage.getItem('tj_pro_records')) || [
       {
-        id: 1, year: "2026", month: "Декабр", day: "27", shop: "Корвон",
+        id: 1, year: "2026", month: "Декабр", day: "29", shop: "Корвон",
         category: "Кепка", name: "RUS Classic", color: "Сурху сафед",
         qty: 50, sold: 30, buy: 30, sell: 55, expense: 50, courier: "Алишер",
         cash: 1000, dc: 400, alif: 150, saldo: 0, sber: 0, daftar: 0, debt: 100
@@ -1254,4 +663,51 @@
         if (fshop && !(r.shop || '').toLowerCase().includes(fshop)) return false;
         if (fcat && r.category !== fcat) return false;
         if (fs) {
-          const text
+          const text = `${r.name} ${r.color} ${r.courier} ${r.shop}`.toLowerCase();
+          if (!text.includes(fs)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateRowCalculations(id) {
+      const r = records.find(x => x.id === id);
+      if (!r) return;
+      const left = r.qty - r.sold;
+      const profit = (r.sold * r.sell) - (r.sold * r.buy);
+      const net = profit - r.expense;
+
+      const elLeft = document.getElementById('left-' + id);
+      const elProfit = document.getElementById('profit-' + id);
+      const elNet = document.getElementById('net-' + id);
+
+      if (elLeft) elLeft.textContent = left;
+      if (elProfit) { elProfit.textContent = profit.toFixed(1); elProfit.className = profit >= 0 ? 'green' : 'red'; }
+      if (elNet) { elNet.textContent = net.toFixed(1); elNet.className = net >= 0 ? 'green' : 'red'; }
+    }
+
+    function getClientStats(client) {
+      let given = 0, paid = 0;
+      (client.history || []).forEach(h => {
+        if (h.type === 'give') given += (h.amount || 0);
+        if (h.type === 'pay') paid += (h.amount || 0);
+      });
+      return { given, paid, rem: given - paid };
+    }
+
+    function calculateSummary() {
+      const list = getFiltered();
+      let qty = 0, sold = 0, left = 0, cost = 0, sales = 0, profit = 0, exp = 0;
+      let cash = 0, dc = 0, alif = 0, saldo = 0, sber = 0, daftar = 0, debt = 0;
+
+      list.forEach(r => {
+        const rowLeft = r.qty - r.sold;
+        const rowCost = r.sold * r.buy;
+        const rowSales = r.sold * r.sell;
+        const rowProfit = rowSales - rowCost;
+
+        qty += r.qty; sold += r.sold; left += rowLeft;
+        cost += rowCost; sales += rowSales; profit += rowProfit; exp += r.expense;
+
+        cash += (r.cash || 0); dc += (r.dc || 0); alif += (r.alif || 0);
+        saldo += (r.saldo || 0); sber
